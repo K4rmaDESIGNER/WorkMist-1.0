@@ -1,0 +1,147 @@
+.wm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  pointer-events: none;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* X: Nuvem cinza vindo das laterais */
+.wm-fog-left,
+.wm-fog-right {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 58%;
+  background: radial-gradient(circle at 50% 50%, rgba(210, 214, 220, 0.96), rgba(115, 122, 132, 0.94));
+  filter: blur(18px);
+}
+
+.wm-fog-left {
+  left: -10%;
+  animation: fogSlideLeft 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.wm-fog-right {
+  right: -10%;
+  animation: fogSlideRight 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.wm-fog-label {
+  position: relative;
+  z-index: 2;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  color: #16191f;
+  background: rgba(255, 255, 255, 0.72);
+  padding: 10px 22px;
+  border-radius: 999px;
+  animation: fadePulse 1.05s ease forwards;
+}
+
+@keyframes fogSlideLeft {
+  0% { transform: translateX(-100%); opacity: 0.5; }
+  45% { transform: translateX(12%); opacity: 1; }
+  100% { transform: translateX(-110%); opacity: 0; }
+}
+
+@keyframes fogSlideRight {
+  0% { transform: translateX(100%); opacity: 0.5; }
+  45% { transform: translateX(-12%); opacity: 1; }
+  100% { transform: translateX(110%); opacity: 0; }
+}
+
+/* Y: Portas de madeira de guilda/saloon */
+.wm-door {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background: linear-gradient(90deg, #4b2b16, #6b3e20 50%, #3d2210);
+  border: 3px solid #261408;
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.65);
+}
+
+.wm-door-left {
+  left: 0;
+  transform-origin: left center;
+  animation: doorSwingLeft 1.05s ease-in-out forwards;
+}
+
+.wm-door-right {
+  right: 0;
+  transform-origin: right center;
+  animation: doorSwingRight 1.05s ease-in-out forwards;
+}
+
+.wm-door-badge {
+  position: relative;
+  z-index: 2;
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  color: #f6d58e;
+  background: rgba(28, 15, 6, 0.88);
+  border: 1px solid #b5843b;
+  padding: 10px 24px;
+  border-radius: 8px;
+  animation: fadePulse 1.05s ease forwards;
+}
+
+@keyframes doorSwingLeft {
+  0% { transform: translateX(-100%) rotateY(35deg); }
+  45% { transform: translateX(0%) rotateY(0deg); }
+  100% { transform: translateX(-100%) rotateY(35deg); }
+}
+
+@keyframes doorSwingRight {
+  0% { transform: translateX(100%) rotateY(-35deg); }
+  45% { transform: translateX(0%) rotateY(0deg); }
+  100% { transform: translateX(100%) rotateY(-35deg); }
+}
+
+/* Z: Zoom quase infinito estilo duelo */
+.wm-zoom-overlay {
+  background: radial-gradient(circle, rgba(26, 42, 74, 0.2), rgba(6, 9, 18, 0.96));
+}
+
+.wm-zoom-ring {
+  position: absolute;
+  border-radius: 999px;
+  border: 3px solid rgba(96, 165, 250, 0.75);
+  box-shadow: 0 0 28px rgba(59, 130, 246, 0.6);
+  animation: infiniteZoomTunnel 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.ring-1 { width: 120px; height: 120px; }
+.ring-2 { width: 240px; height: 240px; animation-delay: 0.08s; }
+.ring-3 { width: 380px; height: 380px; animation-delay: 0.16s; }
+
+.wm-zoom-core {
+  position: relative;
+  z-index: 2;
+  font-weight: 900;
+  letter-spacing: 0.25em;
+  color: #e0f2fe;
+  animation: coreZoomBurst 1.05s ease-out forwards;
+}
+
+@keyframes infiniteZoomTunnel {
+  0% { transform: scale(0.2); opacity: 0.2; }
+  55% { transform: scale(4.5); opacity: 1; }
+  100% { transform: scale(18); opacity: 0; }
+}
+
+@keyframes coreZoomBurst {
+  0% { transform: scale(0.5); opacity: 0; }
+  50% { transform: scale(1.35); opacity: 1; }
+  100% { transform: scale(5); opacity: 0; }
+}
+
+@keyframes fadePulse {
+  0% { opacity: 0; transform: scale(0.92); }
+  45% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.05); }
+}

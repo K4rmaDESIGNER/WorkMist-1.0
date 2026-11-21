@@ -69,6 +69,7 @@ export interface WorkMistBackupData {
   exportedAt: string;
   manualDateOverride: string | null;
   holidaysMode: boolean;
+  hideCalendarAnnotations?: boolean;
   userStatus: UserStatusState;
   worldX: {
     calendar: {
