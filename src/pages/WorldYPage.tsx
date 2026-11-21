@@ -14,8 +14,8 @@ export const WorldYPage: React.FC = () => {
       >
         Menu Principal
       </button>
-      <h2>Y • Guilda</h2>
-      <p className="wm-subtitle">1y Quadro de Missões • 2y Santuário</p>
+      <h2>Guilda</h2>
+      <p className="wm-subtitle">Quadro de Missões • Santuário</p>
     </section>
   );
 };

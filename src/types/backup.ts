@@ -17,6 +17,7 @@ export interface CalendarTimeBlock {
   startTime: string; // HH:mm
   endTime: string; // HH:mm
   title: string;
+  color?: string;
 }
 
 export interface MentalNodeItem {
@@ -33,6 +34,13 @@ export interface MentalNodeItem {
   imageMissing?: boolean;
 }
 
+export interface MentalStroke {
+  id: string;
+  color: string;
+  width: number;
+  points: Array<{ x: number; y: number }>;
+}
+
 export interface MentalEdgeItem {
   id: string;
   fromNodeId: string;
@@ -45,6 +53,7 @@ export interface MentalBoard {
   name: string;
   nodes: MentalNodeItem[];
   edges: MentalEdgeItem[];
+  strokes?: MentalStroke[];
 }
 
 export interface FinanceTransaction {
@@ -81,6 +90,7 @@ export interface WorkMistBackupData {
     };
     finance: {
       accounts: FinanceAccount[];
+      attributeProgress?: number;
     };
   };
   worldY: {

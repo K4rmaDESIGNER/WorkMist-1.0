@@ -14,7 +14,7 @@ export const WorldZPage: React.FC = () => {
       >
         Menu Principal
       </button>
-      <h2>Z • Insight</h2>
+      <h2>Insight</h2>
       <p className="wm-subtitle">Status • Radar de 5 Pontas • Rank E-S • Vitalidade</p>
     </section>
   );

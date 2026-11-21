@@ -25,7 +25,11 @@ interface UserStoreState {
   addCalendarEvent: (event: WorkMistBackupData["worldX"]["calendar"]["events"][number]) => void;
   removeCalendarEvent: (id: string) => void;
   addCalendarTimeBlock: (block: WorkMistBackupData["worldX"]["calendar"]["timeBlocks"][number]) => void;
+  updateCalendarTimeBlock: (block: WorkMistBackupData["worldX"]["calendar"]["timeBlocks"][number]) => void;
   removeCalendarTimeBlock: (id: string) => void;
+  replaceMentalBoards: (boards: WorkMistBackupData["worldX"]["mentalSpace"]["boards"]) => void;
+  replaceActiveMentalBoard: (board: WorkMistBackupData["worldX"]["mentalSpace"]["boards"][number]) => void;
+  replaceFinanceAccounts: (accounts: WorkMistBackupData["worldX"]["finance"]["accounts"]) => void;
   rewardAttribute: (attr: AttributeKey, amount: number, source: "mission" | "workout", exerciseCount?: number) => void;
   applyNap: (minutes: number) => void;
   tickSystems: () => void;
@@ -119,6 +123,23 @@ export const useUserStore = create<UserStoreState>((set, get) => ({
     set({ data: persist(next) });
   },
 
+  updateCalendarTimeBlock: (block) => {
+    const current = get().data;
+    const next: WorkMistBackupData = {
+      ...current,
+      worldX: {
+        ...current.worldX,
+        calendar: {
+          ...current.worldX.calendar,
+          timeBlocks: current.worldX.calendar.timeBlocks.map((item) =>
+            item.id === block.id ? block : item
+          ),
+        },
+      },
+    };
+    set({ data: persist(next) });
+  },
+
   removeCalendarTimeBlock: (id) => {
     const current = get().data;
     const next: WorkMistBackupData = {
@@ -128,6 +149,78 @@ export const useUserStore = create<UserStoreState>((set, get) => ({
         calendar: {
           ...current.worldX.calendar,
           timeBlocks: current.worldX.calendar.timeBlocks.filter((item) => item.id !== id),
+        },
+      },
+    };
+    set({ data: persist(next) });
+  },
+
+  replaceMentalBoards: (boards) => {
+    const current = get().data;
+    const next: WorkMistBackupData = {
+      ...current,
+      worldX: {
+        ...current.worldX,
+        mentalSpace: {
+          ...current.worldX.mentalSpace,
+          boards,
+        },
+      },
+    };
+    set({ data: persist(next) });
+  },
+
+  replaceActiveMentalBoard: (board) => {
+    const current = get().data;
+    const boards = current.worldX.mentalSpace.boards.map((item) =>
+      item.id === board.id ? board : item
+    );
+    const next: WorkMistBackupData = {
+      ...current,
+      worldX: {
+        ...current.worldX,
+        mentalSpace: {
+          ...current.worldX.mentalSpace,
+          boards,
+        },
+      },
+    };
+    set({ data: persist(next) });
+  },
+
+  replaceFinanceAccounts: (accounts) => {
+    const current = get().data;
+    const calculateProgress = (entries: WorkMistBackupData["worldX"]["finance"]["accounts"]) =>
+      entries.reduce(
+        (sum, account) =>
+          sum +
+          account.transactions.reduce((accountSum, transaction) => {
+            const magnitude = Math.min(0.25, Math.log10(transaction.amount + 1) * 0.05);
+            return accountSum + (transaction.type === "income" ? magnitude : -magnitude);
+          }, 0),
+        0
+      );
+    const previousProgress =
+      current.worldX.finance.attributeProgress ??
+      calculateProgress(current.worldX.finance.accounts);
+    const nextProgress = calculateProgress(accounts);
+    const progressDelta = nextProgress - previousProgress;
+    const next: WorkMistBackupData = {
+      ...current,
+      userStatus: {
+        ...current.userStatus,
+        attributes: applyAttributeDelta(
+          current.userStatus.attributes,
+          "FIN",
+          progressDelta
+        ),
+      },
+      worldX: {
+        ...current.worldX,
+        finance: {
+          ...current.worldX.finance,
+          accounts,
+          attributeProgress: nextProgress,
         },
       },
     };

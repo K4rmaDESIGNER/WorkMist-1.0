@@ -11,6 +11,14 @@ export function validateBackupData(raw: unknown): raw is WorkMistBackupData {
     worldX?.calendar && typeof worldX.calendar === "object"
       ? worldX.calendar as Record<string, unknown>
       : null;
+  const mentalSpace =
+    worldX?.mentalSpace && typeof worldX.mentalSpace === "object"
+      ? worldX.mentalSpace as Record<string, unknown>
+      : null;
+  const finance =
+    worldX?.finance && typeof worldX.finance === "object"
+      ? worldX.finance as Record<string, unknown>
+      : null;
   const vitality =
     userStatus?.vitality && typeof userStatus.vitality === "object"
       ? userStatus.vitality as Record<string, unknown>
@@ -39,6 +47,13 @@ export function validateBackupData(raw: unknown): raw is WorkMistBackupData {
     calendar !== null &&
     Array.isArray(calendar.events) &&
     Array.isArray(calendar.timeBlocks) &&
+    mentalSpace !== null &&
+    Array.isArray(mentalSpace.boards) &&
+    finance !== null &&
+    Array.isArray(finance.accounts) &&
+    (finance.attributeProgress === undefined ||
+      (typeof finance.attributeProgress === "number" &&
+        Number.isFinite(finance.attributeProgress))) &&
     worldY !== null &&
     typeof worldY.missions === "object" &&
     worldY.missions !== null &&
