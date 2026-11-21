@@ -1,0 +1,422 @@
+import React, { useMemo, useState } from "react";
+import { useUserStore } from "../store/useUserStore";
+import type { SanctuaryExercise, SanctuaryLevel } from "../types/exercise";
+import type { AttributeKey, RankTier } from "../types/user";
+import { calculateRankFromAttributes, isRankAllowed } from "../systems/progression/ranks";
+import { formatDateKey, getEffectiveNow } from "../systems/time/clock";
+
+interface SanctuaryPageProps {
+  onBack: () => void;
+}
+
+const RANKS: RankTier[] = ["E", "D", "C", "B", "A", "S"];
+const ATTRIBUTES: Array<{ key: AttributeKey; name: string }> = [
+  { key: "STR", name: "Força física" },
+  { key: "INT", name: "Inteligência" },
+  { key: "DEX", name: "Resistência" },
+  { key: "WIS", name: "Sabedoria" },
+  { key: "FIN", name: "Financeiro" },
+];
+
+function makeId(prefix: string): string {
+  return `${prefix}-${globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`}`;
+}
+
+function formatTarget(exercise: SanctuaryExercise): string {
+  if (exercise.measurementType === "reps") {
+    return `${exercise.targetValue} repetições`;
+  }
+  const unit = exercise.timeUnit === "minutes" ? "min" : "seg";
+  return `${exercise.targetValue} ${unit}`;
+}
+
+export const SanctuaryPage: React.FC<SanctuaryPageProps> = ({ onBack }) => {
+  const sanctuary = useUserStore((state) => state.data.worldY.sanctuary);
+  const attributes = useUserStore((state) => state.data.userStatus.attributes);
+  const manualDateOverride = useUserStore((state) => state.data.manualDateOverride);
+  const replaceSanctuary = useUserStore((state) => state.replaceSanctuary);
+  const toggleSanctuaryExercise = useUserStore((state) => state.toggleSanctuaryExercise);
+  const completeSanctuaryWorkout = useUserStore((state) => state.completeSanctuaryWorkout);
+
+  const userRank = calculateRankFromAttributes(attributes).rank;
+  const today = formatDateKey(getEffectiveNow(manualDateOverride));
+  const isWorkoutCompletedToday = sanctuary.lastCompletedDayKey === today;
+  const [selectedLevelId, setSelectedLevelId] = useState(sanctuary.levels[0]?.id ?? "");
+  const [levelFormOpen, setLevelFormOpen] = useState(false);
+  const [editingLevelId, setEditingLevelId] = useState<string | null>(null);
+  const [levelNumber, setLevelNumber] = useState("1");
+  const [requiredRank, setRequiredRank] = useState<RankTier>("E");
+  const [exerciseFormOpen, setExerciseFormOpen] = useState(false);
+  const [editingExerciseId, setEditingExerciseId] = useState<string | null>(null);
+  const [exerciseName, setExerciseName] = useState("");
+  const [measurementType, setMeasurementType] = useState<"reps" | "time">("reps");
+  const [targetValue, setTargetValue] = useState("10");
+  const [timeUnit, setTimeUnit] = useState<"seconds" | "minutes">("seconds");
+  const [exerciseRewardAttribute, setExerciseRewardAttribute] = useState<AttributeKey>("STR");
+  const [exerciseRewardAmount, setExerciseRewardAmount] = useState("0.05");
+  const [formError, setFormError] = useState<string | null>(null);
+
+  const sortedLevels = useMemo(
+    () => [...sanctuary.levels].sort((a, b) => a.levelNumber - b.levelNumber),
+    [sanctuary.levels]
+  );
+  const selectedLevel =
+    sortedLevels.find((level) => level.id === selectedLevelId) ?? sortedLevels[0];
+  const canAccessLevel = selectedLevel
+    ? isRankAllowed(userRank, selectedLevel.requiredRank)
+    : false;
+  const allExercisesComplete = Boolean(
+    selectedLevel &&
+    selectedLevel.exercises.length > 0 &&
+    selectedLevel.exercises.every((exercise) => exercise.completed)
+  );
+
+  const saveLevels = (levels: SanctuaryLevel[]) => {
+    replaceSanctuary({ ...sanctuary, levels });
+  };
+
+  const openNewLevel = () => {
+    setEditingLevelId(null);
+    setLevelNumber(String(Math.max(0, ...sanctuary.levels.map((level) => level.levelNumber)) + 1));
+    setRequiredRank("E");
+    setFormError(null);
+    setLevelFormOpen(true);
+  };
+
+  const openEditLevel = (level: SanctuaryLevel) => {
+    setEditingLevelId(level.id);
+    setLevelNumber(String(level.levelNumber));
+    setRequiredRank(level.requiredRank);
+    setFormError(null);
+    setLevelFormOpen(true);
+  };
+
+  const saveLevel = (event: React.FormEvent) => {
+    event.preventDefault();
+    const number = Number(levelNumber);
+    if (!Number.isInteger(number) || number < 1) {
+      setFormError("O nível deve ser um número inteiro maior que zero.");
+      return;
+    }
+    if (sanctuary.levels.some(
+      (level) => level.levelNumber === number && level.id !== editingLevelId
+    )) {
+      setFormError("Já existe uma lista com esse número de nível.");
+      return;
+    }
+    const existing = sanctuary.levels.find((level) => level.id === editingLevelId);
+    const level: SanctuaryLevel = {
+      id: existing?.id ?? makeId("level"),
+      levelNumber: number,
+      requiredRank,
+      exercises: existing?.exercises ?? [],
+    };
+    saveLevels(
+      existing
+        ? sanctuary.levels.map((item) => item.id === existing.id ? level : item)
+        : [...sanctuary.levels, level]
+    );
+    setSelectedLevelId(level.id);
+    setLevelFormOpen(false);
+  };
+
+  const deleteLevel = (level: SanctuaryLevel) => {
+    if (!window.confirm(`Excluir a lista do nível ${level.levelNumber} e seus exercícios?`)) return;
+    const next = sanctuary.levels.filter((item) => item.id !== level.id);
+    saveLevels(next);
+    setSelectedLevelId(next[0]?.id ?? "");
+  };
+
+  const openNewExercise = () => {
+    if (!selectedLevel) return;
+    setEditingExerciseId(null);
+    setExerciseName("");
+    setMeasurementType("reps");
+    setTargetValue("10");
+    setTimeUnit("seconds");
+    setExerciseRewardAttribute("STR");
+    setExerciseRewardAmount("0.05");
+    setFormError(null);
+    setExerciseFormOpen(true);
+  };
+
+  const openEditExercise = (exercise: SanctuaryExercise) => {
+    setEditingExerciseId(exercise.id);
+    setExerciseName(exercise.name);
+    setMeasurementType(exercise.measurementType);
+    setTargetValue(String(exercise.targetValue));
+    setTimeUnit(exercise.timeUnit ?? "seconds");
+    setExerciseRewardAttribute(exercise.rewardAttribute);
+    setExerciseRewardAmount(String(exercise.rewardAmount));
+    setFormError(null);
+    setExerciseFormOpen(true);
+  };
+
+  const saveExercise = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!selectedLevel) return;
+    const name = exerciseName.trim();
+    const target = Number(targetValue.replace(",", "."));
+    const reward = Number(exerciseRewardAmount.replace(",", "."));
+    if (!name || !Number.isFinite(target) || target <= 0 ||
+      !Number.isFinite(reward) || reward < 0 || reward > 1) {
+      setFormError("Informe o nome, uma meta maior que zero e uma recompensa entre 0 e 1.");
+      return;
+    }
+    const existing = selectedLevel.exercises.find((exercise) => exercise.id === editingExerciseId);
+    const exercise: SanctuaryExercise = {
+      id: existing?.id ?? makeId("exercise"),
+      name,
+      measurementType,
+      targetValue: target,
+      timeUnit: measurementType === "time" ? timeUnit : undefined,
+      rewardAttribute: exerciseRewardAttribute,
+      rewardAmount: reward,
+      completed: existing?.completed ?? false,
+    };
+    const nextLevel: SanctuaryLevel = {
+      ...selectedLevel,
+      exercises: existing
+        ? selectedLevel.exercises.map((item) => item.id === existing.id ? exercise : item)
+        : [...selectedLevel.exercises, exercise],
+    };
+    saveLevels(sanctuary.levels.map((level) => level.id === nextLevel.id ? nextLevel : level));
+    setExerciseFormOpen(false);
+  };
+
+  const deleteExercise = (exerciseId: string) => {
+    if (!selectedLevel) return;
+    saveLevels(sanctuary.levels.map((level) =>
+      level.id === selectedLevel.id
+        ? { ...level, exercises: level.exercises.filter((exercise) => exercise.id !== exerciseId) }
+        : level
+    ));
+  };
+
+  return (
+    <main className="wm-sanctuary-page">
+      <header className="wm-sanctuary-header">
+        <button type="button" className="wm-small-back" onClick={onBack}>← Guilda</button>
+        <div>
+          <span className="wm-eyebrow">Guilda</span>
+          <h2>Santuário</h2>
+        </div>
+        <div className="wm-sanctuary-rank">Seu rank <strong>{userRank}</strong></div>
+      </header>
+
+      <div className="wm-sanctuary-layout">
+        <aside className="wm-level-list">
+          <div className="wm-level-list-header">
+            <h3>Listas de treino</h3>
+            <button type="button" onClick={openNewLevel}>+ Nível</button>
+          </div>
+          {sortedLevels.map((level) => {
+            const allowed = isRankAllowed(userRank, level.requiredRank);
+            return (
+              <button
+                type="button"
+                key={level.id}
+                className={[
+                  "wm-level-card",
+                  selectedLevel?.id === level.id ? "is-selected" : "",
+                  !allowed ? "is-locked" : "",
+                ].join(" ")}
+                onClick={() => setSelectedLevelId(level.id)}
+              >
+                <span>Nível {level.levelNumber}</span>
+                <strong>Rank {level.requiredRank}{!allowed ? " • Bloqueado" : ""}</strong>
+                <small>{level.exercises.length} exercício(s)</small>
+              </button>
+            );
+          })}
+          {sortedLevels.length === 0 && <p className="wm-sanctuary-empty">Crie um nível para montar seu treino.</p>}
+        </aside>
+
+        <section className="wm-workout-panel">
+          {selectedLevel ? (
+            <>
+              <header className="wm-workout-header">
+                <div>
+                  <span className="wm-eyebrow">Treino diário • Rank {selectedLevel.requiredRank}</span>
+                  <h3>Nível {selectedLevel.levelNumber}</h3>
+                </div>
+                <div className="wm-level-actions">
+                  <button type="button" onClick={() => openEditLevel(selectedLevel)}>Editar nível</button>
+                  <button type="button" onClick={openNewExercise} disabled={!canAccessLevel || isWorkoutCompletedToday}>
+                    + Exercício
+                  </button>
+                  <button type="button" className="wm-sanctuary-danger" onClick={() => deleteLevel(selectedLevel)}>
+                    Excluir nível
+                  </button>
+                </div>
+              </header>
+
+              {!canAccessLevel && (
+                <div className="wm-level-lock">
+                  Esta lista exige rank {selectedLevel.requiredRank}. Seu rank atual é {userRank}.
+                </div>
+              )}
+              {isWorkoutCompletedToday && (
+                <div className="wm-workout-completed">
+                  Treino de hoje concluído. Os exercícios serão liberados novamente no próximo dia.
+                </div>
+              )}
+
+              <div className="wm-exercise-list">
+                {selectedLevel.exercises.map((exercise) => (
+                  <article className={`wm-exercise-card${exercise.completed ? " is-complete" : ""}`} key={exercise.id}>
+                    <button
+                      type="button"
+                      className="wm-exercise-check"
+                      disabled={!canAccessLevel || isWorkoutCompletedToday}
+                      aria-pressed={exercise.completed}
+                      onClick={() => toggleSanctuaryExercise(
+                        selectedLevel.id,
+                        exercise.id,
+                        !exercise.completed
+                      )}
+                    >
+                      {exercise.completed ? "✓" : ""}
+                    </button>
+                    <div className="wm-exercise-info">
+                      <h4>{exercise.name}</h4>
+                      <span>{formatTarget(exercise)}</span>
+                    </div>
+                    <span className="wm-exercise-reward">
+                      +{exercise.rewardAmount.toFixed(2)} {exercise.rewardAttribute}
+                    </span>
+                    <div className="wm-exercise-actions">
+                      <button
+                        type="button"
+                        disabled={!canAccessLevel || isWorkoutCompletedToday}
+                        onClick={() => openEditExercise(exercise)}
+                      >
+                        Editar
+                      </button>
+                      <button
+                        type="button"
+                        className="wm-sanctuary-danger"
+                        disabled={!canAccessLevel || isWorkoutCompletedToday}
+                        onClick={() => deleteExercise(exercise.id)}
+                      >
+                        Excluir
+                      </button>
+                    </div>
+                  </article>
+                ))}
+                {selectedLevel.exercises.length === 0 && (
+                  <p className="wm-sanctuary-empty">Nenhum exercício nesta lista. Use “Exercício” para adicionar.</p>
+                )}
+              </div>
+
+              <footer className="wm-workout-footer">
+                <span>
+                  {selectedLevel.exercises.filter((exercise) => exercise.completed).length}
+                  {" de "}
+                  {selectedLevel.exercises.length} concluídos
+                </span>
+                <button
+                  type="button"
+                  className="wm-complete-workout"
+                  disabled={!canAccessLevel || !allExercisesComplete || isWorkoutCompletedToday}
+                  onClick={() => completeSanctuaryWorkout(selectedLevel.id)}
+                >
+                  {isWorkoutCompletedToday ? "Treino concluído" : "Concluir treino do dia"}
+                </button>
+              </footer>
+            </>
+          ) : (
+            <p className="wm-sanctuary-empty">Selecione ou crie uma lista de exercícios.</p>
+          )}
+        </section>
+      </div>
+
+      {(levelFormOpen || exerciseFormOpen) && (
+        <div className="wm-sanctuary-modal-backdrop" onClick={() => {
+          setLevelFormOpen(false);
+          setExerciseFormOpen(false);
+        }}>
+          <form
+            className="wm-sanctuary-form"
+            onSubmit={levelFormOpen ? saveLevel : saveExercise}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <h2>
+              {levelFormOpen
+                ? editingLevelId ? "Editar nível" : "Novo nível"
+                : editingExerciseId ? "Editar exercício" : "Novo exercício"}
+            </h2>
+            {levelFormOpen ? (
+              <>
+                <label>Número do nível
+                  <input type="number" min="1" step="1" value={levelNumber} onChange={(event) => setLevelNumber(event.target.value)} required />
+                </label>
+                <label>Rank mínimo
+                  <select value={requiredRank} onChange={(event) => setRequiredRank(event.target.value as RankTier)}>
+                    {RANKS.map((rank) => <option key={rank}>{rank}</option>)}
+                  </select>
+                </label>
+              </>
+            ) : (
+              <>
+                <label>Nome do exercício
+                  <input value={exerciseName} onChange={(event) => setExerciseName(event.target.value)} required autoFocus />
+                </label>
+                <label>Tipo de meta
+                  <select value={measurementType} onChange={(event) => setMeasurementType(event.target.value as "reps" | "time")}>
+                    <option value="reps">Repetições</option>
+                    <option value="time">Duração</option>
+                  </select>
+                </label>
+                <div className="wm-exercise-form-row">
+                  <label>{measurementType === "reps" ? "Quantidade de repetições" : "Duração"}
+                    <input
+                      type="number"
+                      min="0.1"
+                      step={measurementType === "reps" ? "1" : "0.5"}
+                      value={targetValue}
+                      onChange={(event) => setTargetValue(event.target.value)}
+                      required
+                    />
+                  </label>
+                  {measurementType === "time" && (
+                    <label>Unidade
+                      <select value={timeUnit} onChange={(event) => setTimeUnit(event.target.value as "seconds" | "minutes")}>
+                        <option value="seconds">Segundos</option>
+                        <option value="minutes">Minutos</option>
+                      </select>
+                    </label>
+                  )}
+                </div>
+                <label>Atributo de recompensa
+                  <select value={exerciseRewardAttribute} onChange={(event) => setExerciseRewardAttribute(event.target.value as AttributeKey)}>
+                    {ATTRIBUTES.map((attribute) => <option key={attribute.key} value={attribute.key}>{attribute.name} ({attribute.key})</option>)}
+                  </select>
+                </label>
+                <label>Pontos de recompensa (0–1)
+                  <input
+                    type="number"
+                    min="0"
+                    max="1"
+                    step="0.05"
+                    value={exerciseRewardAmount}
+                    onChange={(event) => setExerciseRewardAmount(event.target.value)}
+                    required
+                  />
+                </label>
+              </>
+            )}
+            {formError && <p className="wm-sanctuary-form-error" role="alert">{formError}</p>}
+            <div className="wm-sanctuary-form-actions">
+              <button type="button" onClick={() => {
+                setLevelFormOpen(false);
+                setExerciseFormOpen(false);
+              }}>Cancelar</button>
+              <button type="submit">Salvar</button>
+            </div>
+          </form>
+        </div>
+      )}
+    </main>
+  );
+};

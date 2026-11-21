@@ -1,6 +1,8 @@
 import { create } from "zustand";
 import type { WorkMistBackupData } from "../types/backup";
 import type { AttributeKey } from "../types/user";
+import type { MissionItem, MissionStatus, MissionStringLink } from "../types/mission";
+import type { SanctuaryState } from "../types/exercise";
 import {
   createInitialWorkMistData,
   loadLocalWorkMistData,
@@ -14,6 +16,8 @@ import {
 import { applyIdleRecovery, applyNapRecovery } from "../systems/vitality/recovery";
 import { evaluateOverdueMissions } from "../systems/time/deadlines";
 import { getEffectiveNow } from "../systems/time/clock";
+import { formatDateKey } from "../systems/time/clock";
+import { calculateRankFromAttributes, isRankAllowed } from "../systems/progression/ranks";
 
 interface UserStoreState {
   data: WorkMistBackupData;
@@ -30,6 +34,15 @@ interface UserStoreState {
   replaceMentalBoards: (boards: WorkMistBackupData["worldX"]["mentalSpace"]["boards"]) => void;
   replaceActiveMentalBoard: (board: WorkMistBackupData["worldX"]["mentalSpace"]["boards"][number]) => void;
   replaceFinanceAccounts: (accounts: WorkMistBackupData["worldX"]["finance"]["accounts"]) => void;
+  addMission: (mission: MissionItem) => void;
+  updateMission: (mission: MissionItem) => void;
+  resolveMission: (id: string, status: Exclude<MissionStatus, "active">) => void;
+  removeMission: (id: string) => void;
+  addMissionString: (link: MissionStringLink) => void;
+  removeMissionString: (id: string) => void;
+  replaceSanctuary: (sanctuary: SanctuaryState) => void;
+  toggleSanctuaryExercise: (levelId: string, exerciseId: string, completed: boolean) => void;
+  completeSanctuaryWorkout: (levelId: string) => void;
   rewardAttribute: (attr: AttributeKey, amount: number, source: "mission" | "workout", exerciseCount?: number) => void;
   applyNap: (minutes: number) => void;
   tickSystems: () => void;
@@ -227,6 +240,236 @@ export const useUserStore = create<UserStoreState>((set, get) => ({
     set({ data: persist(next) });
   },
 
+  addMission: (mission) => {
+    const current = get().data;
+    const next: WorkMistBackupData = {
+      ...current,
+      worldY: {
+        ...current.worldY,
+        missions: {
+          ...current.worldY.missions,
+          active: [...current.worldY.missions.active, mission],
+        },
+      },
+    };
+    set({ data: persist(next) });
+  },
+
+  updateMission: (mission) => {
+    const current = get().data;
+    const replace = (items: MissionItem[]) =>
+      items.map((item) => item.id === mission.id ? mission : item);
+    const next: WorkMistBackupData = {
+      ...current,
+      worldY: {
+        ...current.worldY,
+        missions: {
+          ...current.worldY.missions,
+          active: replace(current.worldY.missions.active),
+          archive: replace(current.worldY.missions.archive),
+        },
+      },
+    };
+    set({ data: persist(next) });
+  },
+
+  resolveMission: (id, status) => {
+    const current = get().data;
+    const mission = current.worldY.missions.active.find((item) => item.id === id);
+    if (!mission) return;
+    const resolved: MissionItem = {
+      ...mission,
+      status,
+      resolvedAt: getEffectiveNow(current.manualDateOverride).toISOString(),
+    };
+    const attributes =
+      status === "completed"
+        ? applyAttributeDelta(
+            current.userStatus.attributes,
+            mission.rewardAttribute,
+            mission.rewardAmount
+          )
+        : current.userStatus.attributes;
+    const next: WorkMistBackupData = {
+      ...current,
+      userStatus: {
+        ...current.userStatus,
+        attributes,
+        vitality: drainForMissionCompletion(current.userStatus.vitality),
+      },
+      worldY: {
+        ...current.worldY,
+        missions: {
+          ...current.worldY.missions,
+          active: current.worldY.missions.active.filter((item) => item.id !== id),
+          archive: [resolved, ...current.worldY.missions.archive],
+        },
+      },
+    };
+    set({ data: persist(next) });
+  },
+
+  removeMission: (id) => {
+    const current = get().data;
+    const next: WorkMistBackupData = {
+      ...current,
+      worldY: {
+        ...current.worldY,
+        missions: {
+          ...current.worldY.missions,
+          active: current.worldY.missions.active.filter((item) => item.id !== id),
+          archive: current.worldY.missions.archive.filter((item) => item.id !== id),
+          strings: current.worldY.missions.strings.filter(
+            (link) => link.fromMissionId !== id && link.toMissionId !== id
+          ),
+        },
+      },
+    };
+    set({ data: persist(next) });
+  },
+
+  addMissionString: (link) => {
+    const current = get().data;
+    const exists = current.worldY.missions.strings.some(
+      (item) =>
+        (item.fromMissionId === link.fromMissionId && item.toMissionId === link.toMissionId) ||
+        (item.fromMissionId === link.toMissionId && item.toMissionId === link.fromMissionId)
+    );
+    if (exists) return;
+    const next: WorkMistBackupData = {
+      ...current,
+      worldY: {
+        ...current.worldY,
+        missions: {
+          ...current.worldY.missions,
+          strings: [...current.worldY.missions.strings, link],
+        },
+      },
+    };
+    set({ data: persist(next) });
+  },
+
+  removeMissionString: (id) => {
+    const current = get().data;
+    const next: WorkMistBackupData = {
+      ...current,
+      worldY: {
+        ...current.worldY,
+        missions: {
+          ...current.worldY.missions,
+          strings: current.worldY.missions.strings.filter((link) => link.id !== id),
+        },
+      },
+    };
+    set({ data: persist(next) });
+  },
+
+  replaceSanctuary: (sanctuary) => {
+    const current = get().data;
+    const next: WorkMistBackupData = {
+      ...current,
+      worldY: {
+        ...current.worldY,
+        sanctuary,
+      },
+    };
+    set({ data: persist(next) });
+  },
+
+  toggleSanctuaryExercise: (levelId, exerciseId, completed) => {
+    const current = get().data;
+    const now = getEffectiveNow(current.manualDateOverride);
+    const todayKey = formatDateKey(now);
+    const sanctuary = current.worldY.sanctuary;
+    if (sanctuary.lastCompletedDayKey === todayKey) return;
+    const level = sanctuary.levels.find((item) => item.id === levelId);
+    const rank = calculateRankFromAttributes(current.userStatus.attributes).rank;
+    if (!level || !isRankAllowed(rank, level.requiredRank)) return;
+
+    const shouldResetProgress =
+      (Boolean(sanctuary.progressDayKey) && sanctuary.progressDayKey !== todayKey) ||
+      (!sanctuary.progressDayKey &&
+        Boolean(sanctuary.lastCompletedDayKey) &&
+        sanctuary.lastCompletedDayKey !== todayKey);
+    const sourceLevels = shouldResetProgress
+      ? sanctuary.levels.map((item) => ({
+          ...item,
+          exercises: item.exercises.map((exercise) => ({ ...exercise, completed: false })),
+        }))
+      : sanctuary.levels;
+    const levels = sourceLevels.map((item) =>
+      item.id === levelId
+        ? {
+            ...item,
+            exercises: item.exercises.map((exercise) =>
+              exercise.id === exerciseId ? { ...exercise, completed } : exercise
+            ),
+          }
+        : item
+    );
+    const next: WorkMistBackupData = {
+      ...current,
+      worldY: {
+        ...current.worldY,
+        sanctuary: {
+          ...sanctuary,
+          levels,
+          progressDayKey: todayKey,
+        },
+      },
+    };
+    set({ data: persist(next) });
+  },
+
+  completeSanctuaryWorkout: (levelId) => {
+    const current = get().data;
+    const now = getEffectiveNow(current.manualDateOverride);
+    const todayKey = formatDateKey(now);
+    const sanctuary = current.worldY.sanctuary;
+    const level = sanctuary.levels.find((item) => item.id === levelId);
+    const rank = calculateRankFromAttributes(current.userStatus.attributes).rank;
+    if (
+      !level ||
+      level.exercises.length === 0 ||
+      !level.exercises.every((exercise) => exercise.completed) ||
+      sanctuary.progressDayKey !== todayKey ||
+      sanctuary.lastCompletedDayKey === todayKey ||
+      !isRankAllowed(rank, level.requiredRank)
+    ) {
+      return;
+    }
+
+    const attributes = level.exercises.reduce(
+      (currentAttributes, exercise) =>
+        applyAttributeDelta(
+          currentAttributes,
+          exercise.rewardAttribute,
+          exercise.rewardAmount
+        ),
+      current.userStatus.attributes
+    );
+    const next: WorkMistBackupData = {
+      ...current,
+      userStatus: {
+        ...current.userStatus,
+        attributes,
+        vitality: drainForWorkoutCompletion(
+          current.userStatus.vitality,
+          level.exercises.length
+        ),
+      },
+      worldY: {
+        ...current.worldY,
+        sanctuary: {
+          ...sanctuary,
+          lastCompletedDayKey: todayKey,
+          progressDayKey: todayKey,
+        },
+      },
+    };
+    set({ data: persist(next) });
+  },
+
   rewardAttribute: (attr, amount, source, exerciseCount = 1) => {
     const current = get().data;
     const nextAttrs = applyAttributeDelta(current.userStatus.attributes, attr, amount);
@@ -248,7 +491,10 @@ export const useUserStore = create<UserStoreState>((set, get) => ({
 
   applyNap: (minutes) => {
     const current = get().data;
-    const nextVitality = applyNapRecovery(current.userStatus.vitality, minutes);
+    const nextVitality = {
+      ...applyNapRecovery(current.userStatus.vitality, minutes),
+      lastActivityAt: getEffectiveNow(current.manualDateOverride).getTime(),
+    };
     const next: WorkMistBackupData = {
       ...current,
       userStatus: {
@@ -262,11 +508,35 @@ export const useUserStore = create<UserStoreState>((set, get) => ({
   tickSystems: () => {
     const current = get().data;
     const now = getEffectiveNow(current.manualDateOverride);
-    const nextVitality = applyIdleRecovery(current.userStatus.vitality, now.getTime());
+    let nextVitality = applyIdleRecovery(current.userStatus.vitality, now.getTime());
     const { active, newlyExpired } = evaluateOverdueMissions(
       current.worldY.missions.active,
       now
     );
+    for (let index = 0; index < newlyExpired.length; index += 1) {
+      nextVitality = drainForMissionCompletion(nextVitality);
+    }
+    const todayKey = formatDateKey(now);
+    const currentSanctuary = current.worldY.sanctuary;
+    const shouldResetSanctuaryProgress =
+      (Boolean(currentSanctuary.progressDayKey) &&
+        currentSanctuary.progressDayKey !== todayKey) ||
+      (!currentSanctuary.progressDayKey &&
+        Boolean(currentSanctuary.lastCompletedDayKey) &&
+        currentSanctuary.lastCompletedDayKey !== todayKey);
+    const nextSanctuary = shouldResetSanctuaryProgress
+      ? {
+          ...currentSanctuary,
+          progressDayKey: todayKey,
+          levels: currentSanctuary.levels.map((level) => ({
+            ...level,
+            exercises: level.exercises.map((exercise) => ({
+              ...exercise,
+              completed: false,
+            })),
+          })),
+        }
+      : currentSanctuary;
 
     const vitalityChanged =
       nextVitality.hp !== current.userStatus.vitality.hp ||
@@ -274,8 +544,9 @@ export const useUserStore = create<UserStoreState>((set, get) => ({
       nextVitality.lastActivityAt !== current.userStatus.vitality.lastActivityAt;
 
     const missionsChanged = newlyExpired.length > 0;
+    const sanctuaryChanged = nextSanctuary !== currentSanctuary;
 
-    if (!vitalityChanged && !missionsChanged) return;
+    if (!vitalityChanged && !missionsChanged && !sanctuaryChanged) return;
 
     const next: WorkMistBackupData = {
       ...current,
@@ -285,6 +556,7 @@ export const useUserStore = create<UserStoreState>((set, get) => ({
       },
       worldY: {
         ...current.worldY,
+        sanctuary: nextSanctuary,
         missions: {
           ...current.worldY.missions,
           active,

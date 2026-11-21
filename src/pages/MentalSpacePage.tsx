@@ -11,6 +11,30 @@ function makeId(prefix: string): string {
   return `${prefix}-${globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`}`;
 }
 
+function distanceToStroke(point: { x: number; y: number }, stroke: MentalStroke): number {
+  if (stroke.points.length === 1) {
+    const only = stroke.points[0];
+    return Math.hypot(point.x - only.x, point.y - only.y);
+  }
+
+  let minimum = Number.POSITIVE_INFINITY;
+  for (let index = 1; index < stroke.points.length; index += 1) {
+    const start = stroke.points[index - 1];
+    const end = stroke.points[index];
+    const dx = end.x - start.x;
+    const dy = end.y - start.y;
+    const lengthSquared = dx * dx + dy * dy;
+    const projection = lengthSquared === 0
+      ? 0
+      : Math.max(0, Math.min(1, ((point.x - start.x) * dx + (point.y - start.y) * dy) / lengthSquared));
+    minimum = Math.min(
+      minimum,
+      Math.hypot(point.x - (start.x + projection * dx), point.y - (start.y + projection * dy))
+    );
+  }
+  return minimum;
+}
+
 export const MentalSpacePage: React.FC<MentalSpacePageProps> = ({ onBack }) => {
   const boards = useUserStore((state) => state.data.worldX.mentalSpace.boards);
   const replaceMentalBoards = useUserStore((state) => state.replaceMentalBoards);
@@ -22,6 +46,7 @@ export const MentalSpacePage: React.FC<MentalSpacePageProps> = ({ onBack }) => {
   const [isConnecting, setIsConnecting] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [penMode, setPenMode] = useState(false);
+  const [eraserMode, setEraserMode] = useState(false);
   const [penColor, setPenColor] = useState("#ef4444");
   const [penWidth, setPenWidth] = useState(4);
   const [previewStroke, setPreviewStroke] = useState<MentalStroke | null>(null);
@@ -111,7 +136,7 @@ export const MentalSpacePage: React.FC<MentalSpacePageProps> = ({ onBack }) => {
 
   const startMove = (event: React.PointerEvent, node: MentalNodeItem) => {
     if ((event.target as HTMLElement).closest(".wm-node-resize, [contenteditable='true']")) return;
-    if (penMode) return;
+    if (penMode || eraserMode) return;
     event.preventDefault();
     event.stopPropagation();
     const startX = event.clientX;
@@ -227,6 +252,22 @@ export const MentalSpacePage: React.FC<MentalSpacePageProps> = ({ onBack }) => {
   };
 
   const startDrawing = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (eraserMode && activeBoard) {
+      event.preventDefault();
+      event.stopPropagation();
+      const point = getCanvasPoint(event);
+      const nearest = (activeBoard.strokes ?? [])
+        .map((stroke) => ({ stroke, distance: distanceToStroke(point, stroke) }))
+        .filter(({ stroke, distance }) => distance <= Math.max(14, stroke.width / 2 + 8))
+        .sort((a, b) => a.distance - b.distance)[0];
+      if (nearest) {
+        saveBoard({
+          ...activeBoard,
+          strokes: (activeBoard.strokes ?? []).filter((stroke) => stroke.id !== nearest.stroke.id),
+        });
+      }
+      return;
+    }
     if (!penMode || !activeBoard) return;
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -343,6 +384,7 @@ export const MentalSpacePage: React.FC<MentalSpacePageProps> = ({ onBack }) => {
               setIsConnecting((value) => !value);
               setEdgeSourceId(null);
               setPenMode(false);
+              setEraserMode(false);
             }}
           >
             Conectar
@@ -354,9 +396,23 @@ export const MentalSpacePage: React.FC<MentalSpacePageProps> = ({ onBack }) => {
               setPenMode((value) => !value);
               setIsConnecting(false);
               setEdgeSourceId(null);
+              setEraserMode(false);
             }}
           >
             Caneta
+          </button>
+          <button
+            type="button"
+            className={eraserMode ? "is-active" : ""}
+            onClick={() => {
+              setEraserMode((value) => !value);
+              setPenMode(false);
+              setIsConnecting(false);
+              setEdgeSourceId(null);
+            }}
+            title="Apaga somente os traços da caneta"
+          >
+            Borracha
           </button>
           {penMode && (
             <>
@@ -481,7 +537,7 @@ export const MentalSpacePage: React.FC<MentalSpacePageProps> = ({ onBack }) => {
         </aside>
 
         <div
-          className={`wm-board-canvas${penMode ? " is-drawing" : ""}`}
+          className={`wm-board-canvas${penMode ? " is-drawing" : ""}${eraserMode ? " is-erasing" : ""}`}
           ref={canvasRef}
           onPointerDown={startDrawing}
           onPointerMove={continueDrawing}
@@ -531,6 +587,7 @@ export const MentalSpacePage: React.FC<MentalSpacePageProps> = ({ onBack }) => {
                 onPointerDown={(event) => startMove(event, node)}
                 onClick={(event) => {
                   event.stopPropagation();
+                  if (penMode || eraserMode) return;
                   handleNodeClick(node.id);
                 }}
               >

@@ -808,6 +808,14 @@ body {
   pointer-events: none;
 }
 
+.wm-board-canvas.is-erasing {
+  cursor: crosshair;
+}
+
+.wm-board-canvas.is-erasing .wm-drawing-layer {
+  cursor: crosshair;
+}
+
 .wm-mental-node {
   position: absolute;
   z-index: 2;
@@ -1313,6 +1321,1173 @@ body {
 
   .wm-transaction-form .wm-finance-form-actions {
     grid-column: auto;
+  }
+}
+
+.wm-mission-page {
+  min-height: 100vh;
+  padding: 18px 22px 28px;
+  color: #f8fafc;
+  background: #16130f;
+}
+
+.wm-mission-header {
+  display: grid;
+  grid-template-columns: 150px 1fr 170px;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #342a20;
+}
+
+.wm-mission-header > div {
+  text-align: center;
+}
+
+.wm-mission-header h2 {
+  font-size: 1.45rem;
+}
+
+.wm-mission-create,
+.wm-mission-toolbar > button,
+.wm-mission-tabs button {
+  border: 1px solid #78542e;
+  border-radius: 8px;
+  background: #35281b;
+  color: #f8edd9;
+  padding: 9px 13px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.wm-mission-create {
+  background: #68451f;
+}
+
+.wm-mission-tabs {
+  display: flex;
+  gap: 8px;
+  margin: 14px 0 10px;
+}
+
+.wm-mission-tabs button {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  background: #211b15;
+}
+
+.wm-mission-tabs button.is-active,
+.wm-mission-toolbar > button.is-active {
+  border-color: #e7b45b;
+  background: #57401f;
+  box-shadow: 0 0 14px rgba(231, 180, 91, 0.3);
+}
+
+.wm-mission-tabs span {
+  display: inline-grid;
+  min-width: 22px;
+  height: 22px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.wm-mission-toolbar {
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 10px;
+  color: #d6c1a1;
+  font-size: 0.8rem;
+}
+
+.wm-string-colors {
+  display: flex;
+  gap: 6px;
+}
+
+.wm-string-colors button,
+.wm-pin-picker button {
+  width: 23px;
+  height: 23px;
+  border: 2px solid rgba(0, 0, 0, 0.45);
+  border-radius: 50%;
+  cursor: pointer;
+  padding: 0;
+}
+
+.wm-string-colors button.is-selected,
+.wm-pin-picker button.is-selected {
+  outline: 2px solid #fef3c7;
+  outline-offset: 2px;
+}
+
+.wm-link-instruction {
+  color: #f8d78a;
+  font-weight: 700;
+}
+
+.wm-mission-board-scroll {
+  height: calc(100vh - 190px);
+  min-height: 520px;
+  overflow: auto;
+  border: 10px solid #4e3019;
+  border-radius: 10px;
+  background: #5b381d;
+  box-shadow:
+    inset 0 0 0 3px rgba(218, 164, 94, 0.22),
+    0 12px 35px rgba(0, 0, 0, 0.38);
+}
+
+.wm-mission-board {
+  position: relative;
+  width: 1800px;
+  min-height: 1100px;
+  background-color: #805127;
+  background-image:
+    linear-gradient(90deg, rgba(48, 26, 10, 0.2), transparent 16%, rgba(35, 18, 8, 0.15) 52%, transparent 76%),
+    repeating-linear-gradient(0deg, transparent 0, transparent 46px, rgba(48, 27, 11, 0.24) 48px, transparent 50px),
+    repeating-linear-gradient(0deg, rgba(227, 175, 109, 0.055) 0, rgba(227, 175, 109, 0.055) 1px, transparent 1px, transparent 115px);
+}
+
+.wm-mission-strings {
+  position: absolute;
+  inset: 0;
+  width: 1800px;
+  height: 1100px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.wm-mission-string-group > path:first-child {
+  fill: none;
+  stroke-width: 6;
+  stroke-linecap: round;
+  filter: drop-shadow(1px 3px 2px rgba(24, 13, 6, 0.45));
+}
+
+.wm-mission-string-group > .wm-mission-string-highlight {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.34);
+  stroke-width: 1.4;
+  pointer-events: none;
+}
+
+.wm-mission-string-group > .wm-string-hit-area {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 18;
+  cursor: pointer;
+  pointer-events: stroke;
+}
+
+.wm-mission-note {
+  --pin-color: #d8ad3d;
+  position: absolute;
+  width: 274px;
+  min-height: 190px;
+  padding: 30px 16px 14px;
+  border: 1px solid rgba(73, 48, 22, 0.5);
+  border-radius: 2px 2px 8px 3px;
+  color: #302719;
+  background:
+    linear-gradient(138deg, transparent 0 93%, rgba(80, 57, 27, 0.18) 93.3%),
+    #f2e4bd;
+  box-shadow: 3px 6px 12px rgba(29, 17, 7, 0.45);
+  cursor: grab;
+  touch-action: none;
+  transform: rotate(-0.6deg);
+  user-select: none;
+}
+
+.wm-mission-note:nth-of-type(even) {
+  transform: rotate(0.65deg);
+}
+
+.wm-mission-note:active {
+  cursor: grabbing;
+}
+
+.wm-mission-note.is-selected {
+  outline: 3px solid rgba(255, 226, 154, 0.9);
+  outline-offset: 3px;
+}
+
+.wm-mission-note.is-link-target {
+  cursor: crosshair;
+}
+
+.wm-mission-note.is-link-source {
+  outline: 3px dashed #fff3bd;
+  outline-offset: 4px;
+}
+
+.wm-mission-note h3 {
+  margin: 0 0 9px;
+  color: #2e261a;
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+
+.wm-mission-note > p {
+  color: #50432e;
+  font-size: 0.83rem;
+  line-height: 1.35;
+  max-height: 64px;
+  overflow: hidden;
+  white-space: pre-wrap;
+}
+
+.wm-mission-pin {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgba(255, 242, 207, 0.75);
+  border-radius: 50%;
+  background: var(--pin-color);
+  box-shadow: 1px 3px 3px rgba(23, 15, 7, 0.55);
+  transform: translateX(-50%);
+}
+
+.wm-mission-pin::after {
+  content: "";
+  position: absolute;
+  width: 3px;
+  height: 11px;
+  left: 4px;
+  top: 11px;
+  background: #6b4324;
+  transform: rotate(18deg);
+}
+
+.wm-mission-note.pin-red { --pin-color: #cf4b40; }
+.wm-mission-note.pin-blue { --pin-color: #4b8ac6; }
+.wm-mission-note.pin-green { --pin-color: #5b9c68; }
+.wm-mission-note.pin-yellow { --pin-color: #d8ad3d; }
+.wm-mission-note.pin-purple { --pin-color: #9b6db1; }
+.wm-mission-note.pin-orange { --pin-color: #d98243; }
+
+.wm-mission-deadline {
+  display: block;
+  margin-top: 9px;
+  color: #6b3f26;
+  font-weight: 700;
+}
+
+.wm-mission-reward {
+  position: absolute;
+  bottom: 10px;
+  right: 12px;
+  padding: 4px 7px;
+  border-radius: 5px;
+  background: rgba(114, 81, 35, 0.12);
+  color: #654418;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.wm-empty-board {
+  position: sticky;
+  left: 0;
+  top: 0;
+  width: min(100vw, 600px);
+  padding: 150px 24px;
+  text-align: center;
+  color: #f1dfbf;
+}
+
+.wm-empty-board > span {
+  font-size: 2.4rem;
+}
+
+.wm-empty-board h3 {
+  margin: 10px 0;
+}
+
+.wm-empty-board p {
+  color: #d0b894;
+}
+
+.wm-mission-archive {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+  min-height: 400px;
+  padding: 18px;
+  border: 8px solid #4e3019;
+  border-radius: 10px;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 38px, rgba(44, 26, 13, 0.45) 39px, transparent 41px),
+    #805127;
+}
+
+.wm-archive-card {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 10px;
+  min-height: 130px;
+  padding: 14px;
+  border: 1px solid #c8b487;
+  border-radius: 3px;
+  background: #eee1bd;
+  color: #2e261a;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 2px 4px 8px rgba(29, 17, 7, 0.35);
+}
+
+.wm-archive-card.is-completed {
+  border-left: 5px solid #4e8d5c;
+}
+
+.wm-archive-card.is-failed {
+  border-left: 5px solid #bd4b43;
+}
+
+.wm-archive-card > span:last-child {
+  color: #66573e;
+  font-size: 0.76rem;
+}
+
+.wm-archive-status {
+  color: #5d4c30;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.wm-mission-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  padding: 22px;
+  background: rgba(8, 9, 12, 0.76);
+}
+
+.wm-mission-form,
+.wm-mission-details {
+  position: relative;
+  width: min(620px, 100%);
+  max-height: calc(100vh - 44px);
+  overflow-y: auto;
+  padding: 22px;
+  border: 1px solid #87643b;
+  border-radius: 12px;
+  background: #211b15;
+  color: #f8edd9;
+  box-shadow: 0 20px 70px rgba(0, 0, 0, 0.55);
+}
+
+.wm-mission-form h2,
+.wm-mission-details h2 {
+  margin: 0 0 16px;
+}
+
+.wm-mission-form label {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0;
+  color: #dfcba9;
+  font-size: 0.82rem;
+}
+
+.wm-mission-form input,
+.wm-mission-form textarea,
+.wm-mission-form select {
+  width: 100%;
+  border: 1px solid #56452f;
+  border-radius: 7px;
+  background: #12100d;
+  color: #fffaf0;
+  padding: 9px 10px;
+}
+
+.wm-mission-form textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.wm-mission-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.wm-pin-picker {
+  display: flex;
+  gap: 10px;
+  border: 0;
+  padding: 8px 3px;
+}
+
+.wm-pin-picker legend {
+  margin-bottom: 8px;
+  color: #dfcba9;
+  font-size: 0.82rem;
+}
+
+.wm-pin-picker button {
+  width: 30px;
+  height: 30px;
+}
+
+.wm-mission-form-error {
+  color: #fca5a5;
+  font-size: 0.82rem;
+}
+
+.wm-mission-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 17px;
+}
+
+.wm-mission-form-actions button {
+  border: 1px solid #715735;
+  border-radius: 7px;
+  background: #35281b;
+  color: #f8edd9;
+  padding: 9px 12px;
+  cursor: pointer;
+}
+
+.wm-mission-form-actions .wm-mission-complete {
+  border-color: #398550;
+  background: #1b482b;
+}
+
+.wm-mission-form-actions .wm-mission-delete {
+  border-color: #85413c;
+  background: #4b211f;
+}
+
+.wm-mission-details {
+  width: min(560px, 100%);
+}
+
+.wm-modal-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  border: 0;
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.wm-detail-status {
+  display: inline-block;
+  margin-bottom: 8px;
+  color: #fcd34d;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.wm-detail-status.is-completed { color: #86efac; }
+.wm-detail-status.is-failed { color: #fca5a5; }
+
+.wm-mission-description {
+  color: #ded0b8;
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+
+.wm-mission-details dl {
+  display: grid;
+  gap: 8px;
+  margin: 18px 0;
+}
+
+.wm-mission-details dl > div {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  gap: 10px;
+}
+
+.wm-mission-details dt {
+  color: #b7a486;
+}
+
+.wm-mission-details dd {
+  margin: 0;
+}
+
+@media (max-width: 720px) {
+  .wm-mission-page {
+    padding: 12px;
+  }
+
+  .wm-mission-header {
+    grid-template-columns: 1fr;
+  }
+
+  .wm-mission-header > div {
+    grid-row: 1;
+  }
+
+  .wm-mission-toolbar {
+    flex-wrap: wrap;
+  }
+
+  .wm-mission-board-scroll {
+    height: calc(100vh - 255px);
+  }
+
+  .wm-mission-form-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+.wm-sanctuary-page,
+.wm-status-page {
+  min-height: 100vh;
+  padding: 18px 22px 32px;
+  color: #f3f4f6;
+  background: #0e1117;
+}
+
+.wm-sanctuary-header,
+.wm-status-header {
+  display: grid;
+  grid-template-columns: 150px 1fr 150px;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #29313d;
+}
+
+.wm-sanctuary-header > div:nth-child(2),
+.wm-status-header > div:nth-child(2) {
+  text-align: center;
+}
+
+.wm-sanctuary-header h2,
+.wm-status-header h2 {
+  font-size: 1.45rem;
+}
+
+.wm-sanctuary-rank {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  gap: 8px;
+  color: #94a3b8;
+}
+
+.wm-sanctuary-rank strong,
+.wm-status-rank-badge strong {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid #eab75d;
+  border-radius: 50%;
+  background: #382b18;
+  color: #fde68a;
+  font-size: 1.2rem;
+}
+
+.wm-sanctuary-layout {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.wm-level-list,
+.wm-workout-panel {
+  border: 1px solid #2d3542;
+  border-radius: 11px;
+  background: #131821;
+  padding: 14px;
+}
+
+.wm-level-list-header,
+.wm-workout-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.wm-level-list-header {
+  margin-bottom: 10px;
+}
+
+.wm-level-list-header button,
+.wm-level-actions button,
+.wm-exercise-actions button,
+.wm-sanctuary-form-actions button {
+  border: 1px solid #374151;
+  border-radius: 7px;
+  background: #171c25;
+  color: #f8fafc;
+  cursor: pointer;
+  padding: 7px 10px;
+  font-size: 0.78rem;
+}
+
+.wm-level-list-header button {
+  border-color: #3b82f6;
+  background: #1d3a64;
+}
+
+.wm-level-card {
+  width: 100%;
+  display: grid;
+  gap: 4px;
+  margin-bottom: 8px;
+  padding: 11px;
+  border: 1px solid #303846;
+  border-radius: 8px;
+  background: #0f141c;
+  color: #e5e7eb;
+  text-align: left;
+  cursor: pointer;
+}
+
+.wm-level-card.is-selected {
+  border-color: #60a5fa;
+  background: #16243a;
+  box-shadow: inset 3px 0 #60a5fa;
+}
+
+.wm-level-card.is-locked {
+  opacity: 0.62;
+}
+
+.wm-level-card > span {
+  color: #fcd34d;
+  font-weight: 800;
+}
+
+.wm-level-card small {
+  color: #94a3b8;
+}
+
+.wm-level-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: 6px;
+}
+
+.wm-level-actions button:disabled,
+.wm-exercise-actions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.wm-level-actions button.wm-sanctuary-danger,
+.wm-exercise-actions button.wm-sanctuary-danger {
+  border-color: #7f1d1d;
+  background: #35161a;
+  color: #fecaca;
+}
+
+.wm-workout-header {
+  padding-bottom: 12px;
+  border-bottom: 1px solid #29313d;
+}
+
+.wm-workout-header h3 {
+  margin-top: 3px;
+  font-size: 1.2rem;
+}
+
+.wm-level-lock,
+.wm-workout-completed {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border: 1px solid #8a6324;
+  border-radius: 8px;
+  background: #332713;
+  color: #fde68a;
+  font-size: 0.84rem;
+}
+
+.wm-workout-completed {
+  border-color: #287044;
+  background: #14291b;
+  color: #bbf7d0;
+}
+
+.wm-exercise-list {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.wm-exercise-card {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 11px;
+  border: 1px solid #303846;
+  border-radius: 8px;
+  background: #0f141c;
+}
+
+.wm-exercise-card.is-complete {
+  border-color: #2f7044;
+  background: #122219;
+}
+
+.wm-exercise-check {
+  width: 26px;
+  height: 26px;
+  border: 1px solid #64748b;
+  border-radius: 7px;
+  background: #111827;
+  color: #bbf7d0;
+  cursor: pointer;
+  font-weight: 900;
+}
+
+.wm-exercise-check[aria-pressed="true"] {
+  border-color: #4ade80;
+  background: #14532d;
+}
+
+.wm-exercise-check:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.wm-exercise-info h4 {
+  margin: 0 0 3px;
+}
+
+.wm-exercise-info span {
+  color: #94a3b8;
+  font-size: 0.78rem;
+}
+
+.wm-exercise-reward {
+  color: #86efac;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.wm-exercise-actions {
+  display: flex;
+  gap: 5px;
+}
+
+.wm-workout-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid #29313d;
+  color: #cbd5e1;
+}
+
+.wm-complete-workout {
+  border: 1px solid #3b82f6;
+  border-radius: 8px;
+  background: #1d3a64;
+  color: #eff6ff;
+  padding: 10px 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.wm-complete-workout:disabled {
+  border-color: #374151;
+  background: #232a35;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+.wm-sanctuary-empty {
+  color: #94a3b8;
+  padding: 24px 12px;
+  text-align: center;
+}
+
+.wm-sanctuary-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  padding: 20px;
+  background: rgba(8, 9, 12, 0.76);
+}
+
+.wm-sanctuary-form {
+  width: min(520px, 100%);
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  padding: 20px;
+  border: 1px solid #475569;
+  border-radius: 12px;
+  background: #151a23;
+  box-shadow: 0 20px 70px rgba(0, 0, 0, 0.55);
+}
+
+.wm-sanctuary-form h2 {
+  margin: 0 0 14px;
+}
+
+.wm-sanctuary-form label {
+  display: grid;
+  gap: 6px;
+  margin: 11px 0;
+  color: #cbd5e1;
+  font-size: 0.82rem;
+}
+
+.wm-sanctuary-form input,
+.wm-sanctuary-form select {
+  width: 100%;
+  border: 1px solid #3a4454;
+  border-radius: 7px;
+  background: #0b0f16;
+  color: #f8fafc;
+  padding: 9px;
+}
+
+.wm-exercise-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.wm-sanctuary-form-error {
+  color: #fca5a5;
+  font-size: 0.82rem;
+}
+
+.wm-sanctuary-form-actions {
+  display: flex;
+  justify-content: end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.wm-sanctuary-form-actions button:last-child {
+  border-color: #3b82f6;
+  background: #1d3a64;
+}
+
+.wm-status-rank-badge {
+  display: flex;
+  justify-content: end;
+  align-items: center;
+  gap: 8px;
+  color: #94a3b8;
+}
+
+.wm-status-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 0.85fr);
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.wm-status-panel {
+  border: 1px solid #2d3542;
+  border-radius: 11px;
+  background: #131821;
+  padding: 16px;
+}
+
+.wm-status-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.wm-status-panel-heading h3 {
+  margin-top: 3px;
+}
+
+.wm-average-badge {
+  border: 1px solid #43536b;
+  border-radius: 20px;
+  padding: 6px 10px;
+  color: #bfdbfe;
+  font-size: 0.8rem;
+}
+
+.wm-radar-chart {
+  display: block;
+  width: min(100%, 470px);
+  margin: 4px auto 0;
+  overflow: visible;
+}
+
+.wm-radar-grid {
+  fill: none;
+  stroke: #344154;
+  stroke-width: 1;
+}
+
+.wm-radar-axis {
+  stroke: #3a4659;
+  stroke-width: 1;
+}
+
+.wm-radar-data {
+  fill: rgba(59, 130, 246, 0.32);
+  stroke: #60a5fa;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.wm-radar-point {
+  fill: #bfdbfe;
+  stroke: #2563eb;
+  stroke-width: 2;
+}
+
+.wm-radar-label {
+  fill: #cbd5e1;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.wm-radar-value {
+  fill: #93c5fd;
+  font-size: 11px;
+}
+
+.wm-radar-scale {
+  color: #64748b;
+  text-align: center;
+  font-size: 0.72rem;
+}
+
+.wm-vitality-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.wm-vitality-recovery {
+  color: #94a3b8;
+  font-size: 0.72rem;
+  text-align: right;
+}
+
+.wm-vitality-bar-group {
+  display: grid;
+  gap: 7px;
+}
+
+.wm-vitality-bar-label {
+  display: flex;
+  justify-content: space-between;
+  color: #cbd5e1;
+  font-size: 0.85rem;
+}
+
+.wm-vitality-track {
+  height: 18px;
+  overflow: hidden;
+  border: 1px solid #374151;
+  border-radius: 20px;
+  background: #090c11;
+}
+
+.wm-vitality-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transition: width 0.35s ease;
+}
+
+.wm-vitality-track > .is-hp {
+  background: linear-gradient(90deg, #991b1b, #ef4444);
+}
+
+.wm-vitality-track > .is-stamina {
+  background: linear-gradient(90deg, #047857, #34d399);
+}
+
+.wm-nap-form {
+  padding: 12px;
+  border: 1px solid #2d3542;
+  border-radius: 9px;
+  background: #0f141c;
+}
+
+.wm-nap-form h4 {
+  margin-bottom: 4px;
+}
+
+.wm-nap-form p,
+.wm-nap-form output {
+  color: #94a3b8;
+  font-size: 0.76rem;
+}
+
+.wm-nap-form > div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 9px;
+}
+
+.wm-nap-form label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+.wm-nap-form input {
+  width: 90px;
+  border: 1px solid #3a4454;
+  border-radius: 7px;
+  background: #090c11;
+  color: #f8fafc;
+  padding: 8px;
+}
+
+.wm-nap-form button {
+  margin-left: auto;
+  border: 1px solid #3b82f6;
+  border-radius: 7px;
+  background: #1d3a64;
+  color: #eff6ff;
+  cursor: pointer;
+  padding: 8px 10px;
+}
+
+.wm-next-rank {
+  margin-top: auto;
+  color: #aeb8c7;
+  font-size: 0.82rem;
+}
+
+.wm-next-rank strong {
+  color: #fde68a;
+}
+
+.wm-attribute-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.wm-attribute-card {
+  min-height: 114px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 5px;
+  border: 1px solid #2d3542;
+  border-radius: 10px;
+  background: #131821;
+  text-align: center;
+}
+
+.wm-attribute-card > span {
+  color: #93c5fd;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.wm-attribute-card > strong {
+  color: #cbd5e1;
+  font-size: 0.82rem;
+}
+
+.wm-attribute-card > output {
+  color: #f8fafc;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+@media (max-width: 900px) {
+  .wm-sanctuary-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .wm-level-list {
+    max-height: 260px;
+    overflow-y: auto;
+  }
+
+  .wm-status-overview {
+    grid-template-columns: 1fr;
+  }
+
+  .wm-attribute-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .wm-sanctuary-page,
+  .wm-status-page {
+    padding: 12px;
+  }
+
+  .wm-sanctuary-header,
+  .wm-status-header {
+    grid-template-columns: 1fr auto;
+  }
+
+  .wm-sanctuary-header > div:nth-child(2),
+  .wm-status-header > div:nth-child(2) {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  .wm-exercise-card {
+    grid-template-columns: 32px 1fr auto;
+  }
+
+  .wm-exercise-actions {
+    grid-column: 2 / -1;
+    justify-content: end;
+  }
+
+  .wm-workout-header {
+    align-items: start;
+    flex-direction: column;
+  }
+
+  .wm-level-actions {
+    justify-content: start;
+  }
+
+  .wm-workout-footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .wm-nap-form > div {
+    flex-wrap: wrap;
+  }
+
+  .wm-nap-form button {
+    width: 100%;
+    margin-left: 0;
   }
 }
 

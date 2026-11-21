@@ -23,4 +23,5 @@ export interface SanctuaryLevel {
 export interface SanctuaryState {
   levels: SanctuaryLevel[];
   lastCompletedDayKey?: string;
+  progressDayKey?: string;
 }
