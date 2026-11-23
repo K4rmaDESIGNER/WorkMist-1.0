@@ -137,10 +137,10 @@ body {
 }
 
 .wm-tool-grid {
-  width: min(760px, 100%);
+  width: min(440px, 100%);
   margin: 70px auto 0;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: 16px;
 }
 
@@ -168,6 +168,11 @@ body {
 .wm-placeholder button:hover {
   border-color: #60a5fa;
   background: #1b2230;
+}
+
+.wm-tool-grid button:disabled,
+.wm-top-right-home:disabled {
+  cursor: wait;
 }
 
 .wm-placeholder {
@@ -902,6 +907,7 @@ body {
 }
 
 .wm-tool-grid button {
+  width: 100%;
   min-height: 170px;
   font-size: clamp(1.3rem, 1.8vw, 1.6rem);
   font-weight: 750;
@@ -1944,6 +1950,53 @@ body {
   background: #1d3a64;
 }
 
+.wm-plan-load-button {
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 9px 10px;
+  border: 1px solid #3b82f6;
+  border-radius: 7px;
+  background: #1d3a64;
+  color: #f8fafc;
+  cursor: pointer;
+  font-size: 0.82rem;
+}
+
+.wm-plan-loaded {
+  margin: 0 0 12px;
+  color: #86efac;
+  font-size: 0.78rem;
+}
+
+.wm-sanctuary-guidance,
+.wm-phase-description {
+  border: 1px solid #354153;
+  border-radius: 8px;
+  background: #131821;
+  color: #cbd5e1;
+  line-height: 1.5;
+}
+
+.wm-sanctuary-guidance {
+  margin-top: 14px;
+  padding: 12px 14px;
+}
+
+.wm-sanctuary-guidance strong {
+  color: #fcd34d;
+}
+
+.wm-sanctuary-guidance p {
+  margin: 7px 0 0;
+  font-size: 0.84rem;
+}
+
+.wm-phase-description {
+  margin: 12px 0;
+  padding: 10px 12px;
+  font-size: 0.82rem;
+}
+
 .wm-level-card {
   width: 100%;
   display: grid;
@@ -2221,6 +2274,15 @@ body {
   margin-top: 3px;
 }
 
+.wm-radar-rank-value {
+  display: block;
+  margin-top: 2px;
+  color: #fde68a;
+  font-size: 3.2rem;
+  line-height: 0.95;
+  text-shadow: 0 0 20px rgba(251, 191, 36, 0.28);
+}
+
 .wm-average-badge {
   border: 1px solid #43536b;
   border-radius: 20px;
@@ -2252,12 +2314,6 @@ body {
   stroke: #60a5fa;
   stroke-width: 3;
   stroke-linejoin: round;
-}
-
-.wm-radar-point {
-  fill: #bfdbfe;
-  stroke: #2563eb;
-  stroke-width: 2;
 }
 
 .wm-radar-label {
@@ -2553,5 +2609,1186 @@ body {
 
   .wm-calendar-editors {
     grid-template-columns: 1fr;
+  }
+}
+
+:root {
+  color-scheme: dark;
+  --hud-night: #050b1a;
+  --hud-panel: rgba(8, 18, 38, 0.9);
+  --hud-panel-soft: rgba(12, 27, 52, 0.88);
+  --hud-line: rgba(222, 164, 83, 0.58);
+  --hud-line-soft: rgba(222, 164, 83, 0.28);
+  --hud-gold: #f2bf70;
+  --hud-gold-bright: #ffe2a1;
+  --hud-blue: #83caff;
+  --hud-text: #f4eddd;
+  --hud-muted: #aab8ca;
+  --hud-danger: #f18a86;
+  --hud-shadow: 0 16px 42px rgba(0, 0, 0, 0.42), 0 0 22px rgba(32, 90, 153, 0.12);
+}
+
+body {
+  position: relative;
+  isolation: isolate;
+  overflow-x: hidden;
+  color: var(--hud-text);
+  background:
+    radial-gradient(ellipse at 50% -18%, rgba(35, 91, 151, 0.4), transparent 58%),
+    radial-gradient(ellipse at 0% 50%, rgba(30, 76, 127, 0.18), transparent 34%),
+    radial-gradient(ellipse at 100% 80%, rgba(22, 62, 111, 0.16), transparent 38%),
+    #030817;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+body::before {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+  opacity: 0.48;
+  background-image:
+    linear-gradient(30deg, transparent 48.8%, rgba(69, 128, 183, 0.09) 49%, transparent 49.3%),
+    linear-gradient(150deg, transparent 48.8%, rgba(69, 128, 183, 0.08) 49%, transparent 49.3%),
+    linear-gradient(rgba(67, 117, 166, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(67, 117, 166, 0.045) 1px, transparent 1px);
+  background-size: 84px 84px, 84px 84px, 42px 42px, 42px 42px;
+  mask-image: radial-gradient(ellipse at center, #000 14%, transparent 88%);
+}
+
+::selection {
+  color: #07101f;
+  background: var(--hud-gold);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  transition:
+    color 0.18s ease,
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.18s ease;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[contenteditable="true"]:focus-visible {
+  outline: 2px solid var(--hud-gold-bright);
+  outline-offset: 3px;
+}
+
+input,
+select,
+textarea {
+  color-scheme: dark;
+}
+
+.wm-home,
+.wm-world-shell,
+.wm-calendar-page,
+.wm-mental-page,
+.wm-finance-page,
+.wm-mission-page,
+.wm-sanctuary-page,
+.wm-status-page {
+  color: var(--hud-text);
+  background: transparent;
+}
+
+.wm-home,
+.wm-world-shell {
+  width: min(1120px, 100%);
+  margin-inline: auto;
+}
+
+.wm-home {
+  min-height: 100svh;
+  padding: clamp(32px, 7vh, 76px) 24px 24px;
+}
+
+.wm-home-top {
+  position: relative;
+  width: min(720px, 100%);
+  padding: 18px 26px 26px;
+  border-top: 1px solid var(--hud-line);
+  border-bottom: 1px solid var(--hud-line-soft);
+}
+
+.wm-home-top::before,
+.wm-home-top::after {
+  position: absolute;
+  left: 50%;
+  width: 68px;
+  height: 7px;
+  content: "";
+  border-top: 1px solid var(--hud-gold);
+  border-bottom: 1px solid var(--hud-gold);
+  transform: translateX(-50%) skewX(-38deg);
+}
+
+.wm-home-top::before { top: -4px; }
+.wm-home-top::after { bottom: -4px; }
+
+.wm-title,
+.wm-world-shell > h2,
+.wm-calendar-header h2,
+.wm-mental-header h2,
+.wm-finance-header h2,
+.wm-mission-header h2,
+.wm-sanctuary-header h2,
+.wm-status-header h2,
+.wm-mission-form h2,
+.wm-mission-details h2,
+.wm-sanctuary-form h2 {
+  color: var(--hud-gold-bright);
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 600;
+  text-shadow: 0 0 20px rgba(241, 184, 98, 0.24);
+}
+
+.wm-title {
+  font-size: clamp(2.2rem, 6vw, 4.2rem);
+  letter-spacing: 0.2em;
+  text-indent: 0.2em;
+}
+
+.wm-status-ticker {
+  color: var(--hud-blue);
+  font-family: Georgia, "Times New Roman", serif;
+  letter-spacing: 0.045em;
+}
+
+.wm-xyz-stack {
+  width: min(520px, 100%);
+  gap: 12px;
+}
+
+.wm-xyz-btn,
+.wm-tool-grid button,
+.wm-placeholder button,
+.wm-top-right-home,
+.wm-small-back,
+.wm-calendar-actions button,
+.wm-month-nav button,
+.wm-week-nav button,
+.wm-calendar-editors button,
+.wm-board-tabs button,
+.wm-mental-tools button,
+.wm-node-properties button,
+.wm-edge-remove,
+.wm-finance-header > button:last-child,
+.wm-finance-summary > button,
+.wm-account-actions button,
+.wm-finance-form-actions button,
+.wm-transaction-row button,
+.wm-mission-create,
+.wm-mission-toolbar > button,
+.wm-mission-tabs button,
+.wm-mission-form-actions button,
+.wm-level-list-header button,
+.wm-level-actions button,
+.wm-exercise-actions button,
+.wm-sanctuary-form-actions button,
+.wm-complete-workout,
+.wm-nap-form button,
+.wm-btn-secondary {
+  border: 1px solid var(--hud-line);
+  border-radius: 2px;
+  background:
+    linear-gradient(135deg, rgba(19, 40, 70, 0.96), rgba(7, 16, 34, 0.96));
+  color: var(--hud-text);
+  box-shadow: inset 0 0 0 1px rgba(255, 224, 172, 0.035);
+}
+
+.wm-xyz-btn,
+.wm-tool-grid button,
+.wm-placeholder button {
+  position: relative;
+  overflow: hidden;
+  border-color: var(--hud-line);
+  background:
+    linear-gradient(90deg, rgba(242, 191, 112, 0.025), transparent 28%, transparent 72%, rgba(242, 191, 112, 0.025)),
+    linear-gradient(135deg, rgba(13, 30, 55, 0.98), rgba(4, 12, 28, 0.98));
+  box-shadow: inset 0 0 0 1px rgba(242, 191, 112, 0.08), var(--hud-shadow);
+}
+
+.wm-xyz-btn::before,
+.wm-tool-grid button::before,
+.wm-placeholder button::before {
+  position: absolute;
+  inset: 5px;
+  pointer-events: none;
+  content: "";
+  border: 1px solid rgba(242, 191, 112, 0.16);
+}
+
+.wm-xyz-btn::after,
+.wm-tool-grid button::after,
+.wm-placeholder button::after {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 52px;
+  height: 2px;
+  content: "";
+  background: var(--hud-gold);
+  box-shadow: 0 0 12px rgba(242, 191, 112, 0.55);
+  transform: translateX(-50%);
+}
+
+.wm-xyz-btn {
+  min-height: 62px;
+  padding: 16px 25px;
+  color: var(--hud-gold-bright);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.08rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.wm-xyz-btn:hover,
+.wm-tool-grid button:hover,
+.wm-placeholder button:hover,
+.wm-top-right-home:hover,
+.wm-small-back:hover,
+.wm-calendar-actions button:hover,
+.wm-month-nav button:hover,
+.wm-week-nav button:hover,
+.wm-calendar-editors button:hover,
+.wm-board-tabs button:hover,
+.wm-mental-tools button:hover,
+.wm-node-properties button:hover,
+.wm-finance-header > button:last-child:hover,
+.wm-finance-summary > button:hover,
+.wm-account-actions button:hover,
+.wm-finance-form-actions button:hover,
+.wm-transaction-row button:hover,
+.wm-mission-create:hover,
+.wm-mission-toolbar > button:hover,
+.wm-mission-tabs button:hover,
+.wm-mission-form-actions button:hover,
+.wm-level-list-header button:hover,
+.wm-level-actions button:hover,
+.wm-exercise-actions button:hover,
+.wm-sanctuary-form-actions button:hover,
+.wm-complete-workout:hover,
+.wm-nap-form button:hover,
+.wm-btn-secondary:hover {
+  border-color: var(--hud-gold-bright);
+  color: #fff4d8;
+  box-shadow: 0 0 18px rgba(227, 166, 82, 0.2), inset 0 0 18px rgba(227, 166, 82, 0.07);
+}
+
+.wm-xyz-btn:hover,
+.wm-tool-grid button:hover,
+.wm-placeholder button:hover {
+  transform: translateY(-2px);
+}
+
+.wm-json-footer {
+  padding-top: 20px;
+  border-top: 1px solid var(--hud-line-soft);
+}
+
+.wm-btn-secondary {
+  padding: 9px 14px;
+  color: var(--hud-muted);
+}
+
+.wm-world-shell {
+  min-height: 100svh;
+  padding: 78px 28px 40px;
+  text-align: center;
+}
+
+.wm-world-shell > h2 {
+  display: inline-block;
+  min-width: min(540px, 100%);
+  margin: 8px auto 0;
+  padding: 0 25px 18px;
+  border-bottom: 1px solid var(--hud-line);
+  font-size: clamp(1.7rem, 4vw, 2.7rem);
+}
+
+.wm-top-right-home {
+  top: 20px;
+  right: 20px;
+  padding: 9px 14px;
+  color: var(--hud-gold-bright);
+  font-family: Georgia, "Times New Roman", serif;
+  letter-spacing: 0.04em;
+}
+
+.wm-tool-grid {
+  width: min(900px, 100%);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 16px;
+  margin: 34px auto 0;
+}
+
+.wm-tool-grid button {
+  min-height: 148px;
+  padding: 28px;
+  color: var(--hud-gold-bright);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.1rem, 2vw, 1.4rem);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.wm-placeholder {
+  color: var(--hud-muted);
+}
+
+.wm-calendar-header,
+.wm-mental-header,
+.wm-finance-header,
+.wm-mission-header,
+.wm-sanctuary-header,
+.wm-status-header {
+  border-color: var(--hud-line-soft);
+}
+
+.wm-calendar-page,
+.wm-finance-page,
+.wm-mission-page,
+.wm-sanctuary-page,
+.wm-status-page {
+  padding: 22px clamp(14px, 3vw, 34px) 38px;
+}
+
+.wm-calendar-page,
+.wm-finance-page,
+.wm-sanctuary-page,
+.wm-status-page,
+.wm-mental-page,
+.wm-mission-page {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(31, 72, 117, 0.15), transparent 48%),
+    transparent;
+}
+
+.wm-calendar-page,
+.wm-finance-page,
+.wm-sanctuary-page,
+.wm-status-page {
+  color: var(--hud-text);
+}
+
+.wm-eyebrow,
+.wm-mental-tools span,
+.wm-weekdays span {
+  color: var(--hud-gold);
+  font-family: Georgia, "Times New Roman", serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.wm-small-back,
+.wm-calendar-actions button,
+.wm-month-nav button,
+.wm-week-nav button,
+.wm-calendar-editors button,
+.wm-board-tabs button,
+.wm-mental-tools button,
+.wm-node-properties button,
+.wm-edge-remove,
+.wm-finance-header > button:last-child,
+.wm-finance-summary > button,
+.wm-account-actions button,
+.wm-finance-form-actions button,
+.wm-transaction-row button,
+.wm-mission-create,
+.wm-mission-toolbar > button,
+.wm-mission-tabs button,
+.wm-mission-form-actions button,
+.wm-level-list-header button,
+.wm-level-actions button,
+.wm-exercise-actions button,
+.wm-sanctuary-form-actions button,
+.wm-complete-workout,
+.wm-nap-form button {
+  border-radius: 2px;
+  padding: 9px 13px;
+}
+
+.wm-small-back {
+  color: var(--hud-gold-bright);
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.wm-calendar-config,
+.wm-week-grid > article,
+.wm-calendar-editors form,
+.wm-mental-header,
+.wm-node-properties,
+.wm-finance-panel,
+.wm-account-card,
+.wm-finance-form,
+.wm-finance-totals article,
+.wm-workout-panel,
+.wm-level-list,
+.wm-status-panel,
+.wm-nap-form,
+.wm-exercise-card,
+.wm-sanctuary-guidance,
+.wm-phase-description,
+.wm-mission-form,
+.wm-mission-details,
+.wm-attribute-card {
+  border: 1px solid var(--hud-line-soft);
+  border-radius: 3px;
+  background:
+    linear-gradient(135deg, rgba(13, 29, 52, 0.93), rgba(5, 13, 29, 0.96));
+  box-shadow: inset 0 0 0 1px rgba(242, 191, 112, 0.035), var(--hud-shadow);
+}
+
+.wm-calendar-config,
+.wm-calendar-editors form,
+.wm-node-properties,
+.wm-finance-panel,
+.wm-account-card,
+.wm-finance-form,
+.wm-finance-totals article,
+.wm-workout-panel,
+.wm-level-list,
+.wm-status-panel,
+.wm-nap-form,
+.wm-exercise-card,
+.wm-sanctuary-guidance,
+.wm-phase-description,
+.wm-mission-form,
+.wm-mission-details,
+.wm-attribute-card {
+  color: var(--hud-text);
+}
+
+.wm-calendar-config label,
+.wm-calendar-editors label,
+.wm-finance-form label,
+.wm-mission-form label,
+.wm-sanctuary-form label,
+.wm-node-properties label,
+.wm-pen-control {
+  color: #c9d2df;
+}
+
+.wm-calendar-config input,
+.wm-calendar-editors input,
+.wm-calendar-editors textarea,
+.wm-calendar-editors select,
+.wm-converter-fields input,
+.wm-converter-fields select,
+.wm-finance-form input,
+.wm-finance-form select,
+.wm-calculator > input,
+.wm-node-properties input,
+.wm-node-properties textarea,
+.wm-mission-form input,
+.wm-mission-form textarea,
+.wm-mission-form select,
+.wm-sanctuary-form input,
+.wm-sanctuary-form select,
+.wm-nap-form input,
+.wm-board-tabs input {
+  border: 1px solid var(--hud-line-soft);
+  border-radius: 2px;
+  background: rgba(2, 8, 20, 0.9);
+  color: var(--hud-text);
+}
+
+.wm-month-grid {
+  border-color: var(--hud-line-soft);
+}
+
+.wm-month-day {
+  border-color: rgba(222, 164, 83, 0.15);
+  background: rgba(5, 14, 30, 0.88);
+  color: var(--hud-text);
+}
+
+.wm-month-day:hover,
+.wm-month-day.is-outside {
+  background-color: rgba(16, 37, 65, 0.92);
+}
+
+.wm-month-day.is-today,
+.wm-week-grid > article.is-today {
+  border-color: var(--hud-gold);
+  box-shadow: inset 0 0 0 1px rgba(242, 191, 112, 0.28), 0 0 14px rgba(242, 191, 112, 0.12);
+}
+
+.wm-day-item,
+.wm-event-card {
+  border: 1px solid rgba(131, 202, 255, 0.3);
+  background: rgba(19, 60, 99, 0.62);
+  color: #d7edff;
+}
+
+.wm-day-count {
+  color: var(--hud-gold-bright);
+}
+
+.wm-holiday.is-feriado {
+  border: 1px solid rgba(241, 138, 134, 0.35);
+  background: rgba(108, 36, 44, 0.6);
+  color: #ffc9c5;
+}
+
+.wm-holiday.is-facultativo {
+  border: 1px solid var(--hud-line-soft);
+  background: rgba(89, 61, 26, 0.62);
+  color: var(--hud-gold-bright);
+}
+
+.wm-week-grid > article,
+.wm-calendar-editors form {
+  border-color: var(--hud-line-soft);
+  background-color: var(--hud-panel);
+}
+
+.wm-week-grid article > header {
+  border-color: var(--hud-line-soft);
+}
+
+.wm-week-grid article > header button,
+.wm-time-block strong {
+  color: var(--hud-text);
+}
+
+.wm-period h4,
+.wm-rate-updated,
+.wm-finance-summary p,
+.wm-finance-totals span,
+.wm-finance-totals small,
+.wm-account-card > header p,
+.wm-account-opening,
+.wm-transaction-row small,
+.wm-vitality-recovery,
+.wm-radar-scale,
+.wm-sanctuary-empty,
+.wm-level-card small,
+.wm-exercise-info span,
+.wm-empty-state {
+  color: var(--hud-muted);
+}
+
+.wm-time-block,
+.wm-event-card,
+.wm-conversion-result,
+.wm-calculator-keys button,
+.wm-level-card,
+.wm-exercise-card,
+.wm-nap-form {
+  border-color: var(--hud-line-soft);
+  border-radius: 2px;
+  background: var(--hud-panel-soft);
+  color: var(--hud-text);
+}
+
+.wm-time-block span,
+.wm-event-card small,
+.wm-account-card > header > strong {
+  color: var(--hud-blue);
+}
+
+.wm-calendar-action-bar button,
+.wm-calendar-actions button.is-active,
+.wm-board-tabs button.is-active,
+.wm-mental-tools button.is-active,
+.wm-level-list-header button,
+.wm-plan-load-button,
+.wm-finance-summary > button,
+.wm-finance-form-actions button:last-child,
+.wm-account-actions button:first-child,
+.wm-sanctuary-form-actions button:last-child,
+.wm-nap-form button,
+.wm-complete-workout {
+  border-color: var(--hud-gold);
+  background: linear-gradient(135deg, rgba(99, 65, 29, 0.8), rgba(35, 28, 22, 0.92));
+  color: var(--hud-gold-bright);
+}
+
+.wm-mental-header {
+  background: rgba(5, 13, 29, 0.96);
+}
+
+.wm-node-properties {
+  border-color: var(--hud-line-soft);
+}
+
+.wm-board-canvas {
+  background-color: #050c1b;
+  background-image:
+    linear-gradient(rgba(112, 163, 205, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(112, 163, 205, 0.07) 1px, transparent 1px);
+}
+
+.wm-edge-layer line,
+.wm-edge-layer circle {
+  stroke: var(--hud-gold);
+  fill: var(--hud-gold);
+}
+
+.wm-mental-node.is-selected {
+  outline-color: var(--hud-gold-bright);
+}
+
+.wm-mental-node.is-edge-source {
+  outline-color: var(--hud-blue);
+}
+
+.wm-connection-hint,
+.wm-sanctuary-guidance strong,
+.wm-level-card > span,
+.wm-next-rank strong {
+  color: var(--hud-gold-bright);
+}
+
+.wm-finance-error,
+.wm-mission-form-error,
+.wm-sanctuary-form-error {
+  border-color: rgba(241, 138, 134, 0.58);
+  background: rgba(77, 26, 35, 0.65);
+  color: #ffd1ce;
+}
+
+.wm-conversion-result,
+.wm-calculator-result {
+  color: var(--hud-gold-bright);
+}
+
+.wm-calculator-keys button {
+  border-color: var(--hud-line-soft);
+  background: rgba(13, 29, 52, 0.96);
+}
+
+.wm-calculator-keys button.wm-calculate-button {
+  border-color: var(--hud-gold);
+  background: linear-gradient(135deg, rgba(115, 77, 33, 0.84), rgba(38, 29, 18, 0.95));
+  color: var(--hud-gold-bright);
+}
+
+.wm-finance-totals article {
+  border-color: var(--hud-line-soft);
+}
+
+.wm-account-card > header > strong,
+.wm-transaction-row .is-income {
+  color: #a4e7c4;
+}
+
+.wm-transaction-row .is-expense,
+.wm-account-actions button.wm-danger,
+.wm-level-actions button.wm-sanctuary-danger,
+.wm-exercise-actions button.wm-sanctuary-danger,
+.wm-node-properties .wm-danger {
+  color: var(--hud-danger);
+}
+
+.wm-transaction-row,
+.wm-workout-header,
+.wm-workout-footer {
+  border-color: var(--hud-line-soft);
+}
+
+.wm-mission-header,
+.wm-sanctuary-header,
+.wm-status-header {
+  border-bottom: 1px solid var(--hud-line-soft);
+}
+
+.wm-mission-create {
+  background: linear-gradient(135deg, rgba(113, 75, 34, 0.92), rgba(40, 29, 19, 0.96));
+  color: var(--hud-gold-bright);
+}
+
+.wm-mission-tabs button {
+  background: rgba(8, 18, 38, 0.94);
+  color: var(--hud-muted);
+}
+
+.wm-mission-tabs button.is-active,
+.wm-mission-toolbar > button.is-active {
+  border-color: var(--hud-gold-bright);
+  background: linear-gradient(135deg, rgba(113, 75, 34, 0.8), rgba(29, 25, 22, 0.94));
+  color: var(--hud-gold-bright);
+  box-shadow: 0 0 16px rgba(231, 180, 91, 0.16);
+}
+
+.wm-mission-toolbar {
+  color: var(--hud-muted);
+}
+
+.wm-link-instruction {
+  color: var(--hud-gold-bright);
+}
+
+.wm-mission-board-scroll {
+  border: 1px solid var(--hud-line);
+  border-radius: 3px;
+  background: #061126;
+  box-shadow: inset 0 0 0 5px rgba(242, 191, 112, 0.035), var(--hud-shadow);
+}
+
+.wm-mission-board {
+  background-color: #07152b;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(24, 66, 111, 0.4), transparent 62%),
+    linear-gradient(30deg, transparent 49.6%, rgba(83, 141, 194, 0.08) 49.8%, transparent 50.2%),
+    linear-gradient(150deg, transparent 49.6%, rgba(83, 141, 194, 0.07) 49.8%, transparent 50.2%),
+    linear-gradient(rgba(222, 164, 83, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(222, 164, 83, 0.035) 1px, transparent 1px);
+  background-size: auto, 90px 90px, 90px 90px, 45px 45px, 45px 45px;
+}
+
+.wm-mission-note,
+.wm-mission-note:nth-of-type(even) {
+  border: 1px solid rgba(242, 191, 112, 0.7);
+  border-radius: 2px;
+  background:
+    linear-gradient(135deg, rgba(18, 38, 66, 0.98), rgba(5, 15, 32, 0.98));
+  color: var(--hud-text);
+  box-shadow: inset 0 0 0 1px rgba(242, 191, 112, 0.1), 0 12px 26px rgba(0, 0, 0, 0.48);
+}
+
+.wm-mission-note h3 {
+  color: var(--hud-gold-bright);
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.wm-mission-note > p {
+  color: #d6deea;
+}
+
+.wm-mission-pin {
+  border-color: rgba(255, 226, 161, 0.9);
+  box-shadow: 0 0 10px rgba(242, 191, 112, 0.35);
+}
+
+.wm-mission-pin::after {
+  background: var(--hud-gold);
+}
+
+.wm-mission-note.is-selected,
+.wm-mission-note.is-link-source {
+  outline-color: var(--hud-gold-bright);
+}
+
+.wm-mission-reward {
+  border: 1px solid rgba(242, 191, 112, 0.35);
+  background: rgba(71, 48, 23, 0.7);
+  color: var(--hud-gold-bright);
+}
+
+.wm-mission-deadline {
+  color: #f2c583;
+}
+
+.wm-empty-board {
+  color: var(--hud-gold-bright);
+}
+
+.wm-empty-board p {
+  color: var(--hud-muted);
+}
+
+.wm-mission-archive {
+  border: 1px solid var(--hud-line);
+  border-radius: 3px;
+  background:
+    linear-gradient(30deg, transparent 49.6%, rgba(83, 141, 194, 0.08) 49.8%, transparent 50.2%),
+    linear-gradient(150deg, transparent 49.6%, rgba(83, 141, 194, 0.07) 49.8%, transparent 50.2%),
+    #07152b;
+  background-size: 90px 90px, 90px 90px, auto;
+}
+
+.wm-archive-card {
+  border: 1px solid var(--hud-line-soft);
+  border-radius: 2px;
+  background: linear-gradient(135deg, rgba(18, 38, 66, 0.98), rgba(5, 15, 32, 0.98));
+  color: var(--hud-text);
+  box-shadow: var(--hud-shadow);
+}
+
+.wm-archive-card > span:last-child,
+.wm-archive-status {
+  color: var(--hud-muted);
+}
+
+.wm-archive-card strong {
+  color: var(--hud-gold-bright);
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.wm-mission-form,
+.wm-mission-details,
+.wm-sanctuary-form {
+  border-color: var(--hud-line);
+  border-radius: 3px;
+  background: linear-gradient(145deg, #10213b, #050d1f 82%);
+  color: var(--hud-text);
+}
+
+.wm-mission-description,
+.wm-mission-details dd {
+  color: #d6deea;
+}
+
+.wm-mission-details dt {
+  color: var(--hud-muted);
+}
+
+.wm-detail-status {
+  color: var(--hud-gold-bright);
+}
+
+.wm-detail-status.is-completed {
+  color: #a4e7c4;
+}
+
+.wm-detail-status.is-failed {
+  color: var(--hud-danger);
+}
+
+.wm-sanctuary-rank,
+.wm-status-rank-badge {
+  color: var(--hud-muted);
+}
+
+.wm-sanctuary-rank strong,
+.wm-status-rank-badge strong {
+  border-color: var(--hud-gold);
+  border-radius: 2px;
+  background: linear-gradient(135deg, #684620, #171a22);
+  color: var(--hud-gold-bright);
+  box-shadow: 0 0 18px rgba(242, 191, 112, 0.18);
+}
+
+.wm-level-list,
+.wm-workout-panel,
+.wm-status-panel,
+.wm-nap-form {
+  border-color: var(--hud-line-soft);
+}
+
+.wm-sanctuary-guidance,
+.wm-phase-description {
+  border-color: var(--hud-line-soft);
+  background: rgba(12, 27, 52, 0.88);
+}
+
+.wm-level-card {
+  border-color: rgba(222, 164, 83, 0.22);
+  background: rgba(5, 14, 30, 0.88);
+  color: var(--hud-text);
+}
+
+.wm-level-card.is-selected {
+  border-color: var(--hud-gold);
+  background: rgba(50, 42, 30, 0.62);
+  box-shadow: inset 3px 0 var(--hud-gold), 0 0 14px rgba(242, 191, 112, 0.1);
+}
+
+.wm-level-card.is-locked {
+  opacity: 0.58;
+}
+
+.wm-level-lock,
+.wm-workout-completed {
+  border: 1px solid var(--hud-line);
+  border-radius: 2px;
+  background: rgba(76, 52, 24, 0.46);
+  color: var(--hud-gold-bright);
+}
+
+.wm-workout-completed {
+  border-color: rgba(115, 190, 151, 0.55);
+  background: rgba(24, 66, 51, 0.5);
+  color: #b6f0cf;
+}
+
+.wm-exercise-card {
+  border-color: var(--hud-line-soft);
+  background: rgba(5, 14, 30, 0.82);
+}
+
+.wm-exercise-card.is-complete {
+  border-color: rgba(115, 190, 151, 0.55);
+  background: rgba(14, 46, 37, 0.72);
+}
+
+.wm-exercise-check {
+  border-color: var(--hud-line);
+  border-radius: 2px;
+  background: #071126;
+}
+
+.wm-exercise-check[aria-pressed="true"] {
+  border-color: #9de0b8;
+  background: #164636;
+}
+
+.wm-exercise-reward {
+  color: var(--hud-gold-bright);
+}
+
+.wm-workout-footer {
+  color: var(--hud-muted);
+}
+
+.wm-status-panel-heading h3,
+.wm-nap-form h4,
+.wm-exercise-info h4 {
+  color: var(--hud-text);
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.wm-radar-rank-value {
+  color: var(--hud-gold-bright);
+  text-shadow: 0 0 22px rgba(251, 191, 36, 0.38);
+}
+
+.wm-average-badge {
+  border: 1px solid var(--hud-line);
+  border-radius: 2px;
+  color: var(--hud-blue);
+}
+
+.wm-radar-grid {
+  stroke: rgba(131, 202, 255, 0.26);
+}
+
+.wm-radar-axis {
+  stroke: rgba(242, 191, 112, 0.32);
+}
+
+.wm-radar-data {
+  fill: rgba(44, 150, 218, 0.28);
+  stroke: var(--hud-blue);
+  filter: drop-shadow(0 0 6px rgba(131, 202, 255, 0.45));
+}
+
+.wm-radar-label,
+.wm-radar-value {
+  fill: var(--hud-gold-bright);
+}
+
+.wm-radar-value {
+  fill: var(--hud-blue);
+}
+
+.wm-vitality-track {
+  height: 18px;
+  border: 1px solid var(--hud-line);
+  border-radius: 2px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 18px, rgba(255, 255, 255, 0.08) 19px 20px),
+    #020817;
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.7);
+}
+
+.wm-vitality-track > span {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0;
+  box-shadow: 0 0 12px currentColor;
+}
+
+.wm-vitality-track > .is-hp {
+  color: #fa737b;
+  background: linear-gradient(90deg, #771b34, #d84656 72%, #ff9a82);
+}
+
+.wm-vitality-track > .is-stamina {
+  color: #70cfff;
+  background: linear-gradient(90deg, #145285, #258fc0 72%, #91e5ff);
+}
+
+.wm-next-rank {
+  color: var(--hud-muted);
+}
+
+.wm-attribute-grid {
+  gap: 12px;
+}
+
+.wm-attribute-card {
+  position: relative;
+  overflow: hidden;
+  min-height: 128px;
+  border-color: var(--hud-line-soft);
+}
+
+.wm-attribute-card::before {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 38px;
+  height: 2px;
+  content: "";
+  background: var(--hud-gold);
+  box-shadow: 0 0 10px rgba(242, 191, 112, 0.45);
+  transform: translateX(-50%);
+}
+
+.wm-attribute-card > span {
+  color: var(--hud-blue);
+}
+
+.wm-attribute-card > strong {
+  color: var(--hud-muted);
+}
+
+.wm-attribute-card > output {
+  color: var(--hud-gold-bright);
+  text-shadow: 0 0 12px rgba(242, 191, 112, 0.2);
+}
+
+.wm-sanctuary-modal-backdrop,
+.wm-mission-modal-backdrop {
+  background: rgba(2, 6, 16, 0.84);
+  backdrop-filter: blur(5px);
+}
+
+.wm-danger,
+.wm-mission-form-actions .wm-mission-delete,
+.wm-account-actions button.wm-danger,
+.wm-level-actions button.wm-sanctuary-danger,
+.wm-exercise-actions button.wm-sanctuary-danger {
+  border-color: rgba(241, 138, 134, 0.48);
+  background: rgba(75, 25, 33, 0.62);
+}
+
+.wm-mission-form-actions .wm-mission-complete {
+  border-color: rgba(115, 190, 151, 0.55);
+  background: rgba(21, 70, 50, 0.68);
+  color: #b6f0cf;
+}
+
+.wm-sanctuary-form-actions button:last-child {
+  border-color: var(--hud-gold);
+  background: linear-gradient(135deg, rgba(99, 65, 29, 0.8), rgba(35, 28, 22, 0.92));
+  color: var(--hud-gold-bright);
+}
+
+.wm-status-ticker,
+.wm-mental-node,
+.wm-mission-note,
+.wm-exercise-card,
+.wm-attribute-card,
+.wm-status-panel,
+.wm-finance-panel,
+.wm-account-card,
+.wm-workout-panel,
+.wm-level-list {
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.wm-status-panel:hover,
+.wm-finance-panel:hover,
+.wm-account-card:hover,
+.wm-workout-panel:hover,
+.wm-level-list:hover,
+.wm-attribute-card:hover {
+  border-color: rgba(242, 191, 112, 0.52);
+}
+
+@media (max-width: 800px) {
+  .wm-home {
+    padding-inline: 16px;
+  }
+
+  .wm-world-shell {
+    padding: 82px 16px 32px;
+  }
+
+  .wm-tool-grid {
+    grid-template-columns: 1fr;
+    width: min(520px, 100%);
+    margin-top: 26px;
+  }
+
+  .wm-calendar-header,
+  .wm-finance-header {
+    border-bottom: 1px solid var(--hud-line-soft);
+  }
+}
+
+@media (max-width: 600px) {
+  .wm-home {
+    padding: 28px 14px 18px;
+  }
+
+  .wm-home-top {
+    padding-inline: 8px;
+  }
+
+  .wm-title {
+    letter-spacing: 0.14em;
+    text-indent: 0.14em;
+  }
+
+  .wm-status-ticker {
+    min-height: 42px;
+    font-size: 0.82rem;
+  }
+
+  .wm-xyz-btn {
+    min-height: 58px;
+    font-size: 0.94rem;
+  }
+
+  .wm-json-footer {
+    gap: 8px;
+  }
+
+  .wm-json-footer button {
+    flex: 1 1 140px;
+    justify-content: center;
+  }
+
+  .wm-top-right-home {
+    top: 12px;
+    right: 12px;
+  }
+
+  .wm-calendar-page,
+  .wm-finance-page,
+  .wm-mission-page,
+  .wm-sanctuary-page,
+  .wm-status-page {
+    padding-inline: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button,
+  .wm-vitality-track > span,
+  .wm-mental-node,
+  .wm-mission-note,
+  .wm-exercise-card,
+  .wm-attribute-card,
+  .wm-status-panel,
+  .wm-finance-panel,
+  .wm-account-card,
+  .wm-workout-panel,
+  .wm-level-list {
+    transition-duration: 0.01ms;
   }
 }

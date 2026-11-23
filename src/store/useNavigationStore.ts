@@ -7,6 +7,7 @@ interface NavigationState {
   currentRoute: WorldRoute;
   activeTransition: TransitionKind;
   isTransitioning: boolean;
+  runTransition: (transition: Exclude<TransitionKind, "none">, onComplete: () => void) => void;
   navigateToWorld: (target: WorldRoute, transition?: TransitionKind) => void;
   finishTransition: () => void;
 }
@@ -15,6 +16,17 @@ export const useNavigationStore = create<NavigationState>((set, get) => ({
   currentRoute: "home",
   activeTransition: "none",
   isTransitioning: false,
+
+  runTransition: (transition, onComplete) => {
+    if (get().isTransitioning) return;
+    set({ activeTransition: transition, isTransitioning: true });
+
+    const isDoorTransition = transition === "doors";
+    window.setTimeout(onComplete, isDoorTransition ? 600 : 520);
+    window.setTimeout(() => {
+      set({ activeTransition: "none", isTransitioning: false });
+    }, isDoorTransition ? 1250 : 1050);
+  },
 
   navigateToWorld: (target, transition = "none") => {
     const { isTransitioning, currentRoute } = get();
@@ -25,16 +37,9 @@ export const useNavigationStore = create<NavigationState>((set, get) => ({
       return;
     }
 
-    set({ activeTransition: transition, isTransitioning: true });
-
-    // Troca a rota no auge da animação e encerra ao completar
-    setTimeout(() => {
+    get().runTransition(transition, () => {
       set({ currentRoute: target });
-    }, 520);
-
-    setTimeout(() => {
-      set({ activeTransition: "none", isTransitioning: false });
-    }, 1050);
+    });
   },
 
   finishTransition: () => {

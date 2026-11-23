@@ -132,8 +132,8 @@ export const MissionBoardPage: React.FC<MissionBoardPageProps> = ({ onBack }) =>
     const title = missionTitle.trim();
     const description = missionDescription.trim();
     const amount = Number(rewardAmount.replace(",", "."));
-    if (!title || !description || !Number.isFinite(amount) || amount < 0 || amount > 1) {
-      setFormError("Informe nome e descrição e uma recompensa entre 0 e 1.");
+    if (!title || !description || !Number.isFinite(amount) || amount < 0.1 || amount > 10) {
+      setFormError("Informe nome e descrição e uma recompensa entre 0,1 e 10 pontos.");
       return;
     }
 
@@ -424,12 +424,12 @@ export const MissionBoardPage: React.FC<MissionBoardPageProps> = ({ onBack }) =>
                   {ATTRIBUTES.map((attribute) => <option key={attribute.key} value={attribute.key}>{attribute.label} ({attribute.key})</option>)}
                 </select>
               </label>
-              <label>Quantidade de pontos (0–1)
+              <label>Quantidade de pontos (0,1–10)
                 <input
                   type="number"
-                  min="0"
-                  max="1"
-                  step="0.05"
+                  min="0.1"
+                  max="10"
+                  step="0.1"
                   value={rewardAmount}
                   onChange={(event) => setRewardAmount(event.target.value)}
                   required

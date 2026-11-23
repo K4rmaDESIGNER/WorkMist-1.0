@@ -1,6 +1,7 @@
 import type { AttributeKey, RankTier } from "./user";
 
 export type ExerciseMeasurementType = "reps" | "time";
+export type ExerciseRewardAttribute = Extract<AttributeKey, "STR" | "DEX">;
 
 export interface SanctuaryExercise {
   id: string;
@@ -8,9 +9,10 @@ export interface SanctuaryExercise {
   measurementType: ExerciseMeasurementType;
   targetValue: number;
   timeUnit?: "seconds" | "minutes";
-  rewardAttribute: AttributeKey;
+  rewardAttribute: ExerciseRewardAttribute;
   rewardAmount: number;
   completed: boolean;
+  daysOfWeek?: number[];
 }
 
 export interface SanctuaryLevel {
@@ -18,6 +20,8 @@ export interface SanctuaryLevel {
   levelNumber: number;
   requiredRank: RankTier;
   exercises: SanctuaryExercise[];
+  name?: string;
+  description?: string;
 }
 
 export interface SanctuaryState {

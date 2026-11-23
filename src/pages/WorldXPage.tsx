@@ -1,5 +1,5 @@
 // src/pages/WorldXPage.tsx
-import React, { useEffect, useRef, useState } from "react";
+import React, { useState } from "react";
 import { useNavigationStore } from "../store/useNavigationStore";
 import { CalendarPage } from "./CalendarPage";
 import { MentalSpacePage } from "./MentalSpacePage";
@@ -7,32 +7,29 @@ import { FinancePage } from "./FinancePage";
 
 export const WorldXPage: React.FC = () => {
   const navigateToWorld = useNavigationStore((s) => s.navigateToWorld);
+  const runTransition = useNavigationStore((s) => s.runTransition);
+  const isTransitioning = useNavigationStore((s) => s.isTransitioning);
   const [section, setSection] = useState<"menu" | "calendar" | "mental" | "finance">("menu");
   const [openingSection, setOpeningSection] = useState<string | null>(null);
-  const openingTimer = useRef<number | null>(null);
-
-  useEffect(() => () => {
-    if (openingTimer.current !== null) window.clearTimeout(openingTimer.current);
-  }, []);
 
   const openTool = (target: "calendar" | "mental" | "finance") => {
-    if (openingTimer.current !== null) window.clearTimeout(openingTimer.current);
     setOpeningSection(target);
-    openingTimer.current = window.setTimeout(() => {
+    runTransition("fog", () => {
       setSection(target);
       setOpeningSection(null);
-      openingTimer.current = null;
-    }, 350);
+    });
   };
 
+  const backToTools = () => runTransition("fog", () => setSection("menu"));
+
   if (section === "calendar") {
-    return <CalendarPage onBack={() => setSection("menu")} />;
+    return <CalendarPage onBack={backToTools} />;
   }
   if (section === "mental") {
-    return <MentalSpacePage onBack={() => setSection("menu")} />;
+    return <MentalSpacePage onBack={backToTools} />;
   }
   if (section === "finance") {
-    return <FinancePage onBack={() => setSection("menu")} />;
+    return <FinancePage onBack={backToTools} />;
   }
 
   return (
@@ -40,7 +37,8 @@ export const WorldXPage: React.FC = () => {
       <button
         type="button"
         className="wm-top-right-home"
-        onClick={() => navigateToWorld("home")}
+        disabled={isTransitioning}
+        onClick={() => navigateToWorld("home", "fog")}
       >
         Menu Principal
       </button>
@@ -49,6 +47,7 @@ export const WorldXPage: React.FC = () => {
         <nav className="wm-tool-grid" aria-label="Ferramentas do Mundo Acima da Névoa">
           <button
             type="button"
+            disabled={isTransitioning}
             className={openingSection === "calendar" ? "is-opening" : ""}
             onClick={() => openTool("calendar")}
           >
@@ -56,6 +55,7 @@ export const WorldXPage: React.FC = () => {
           </button>
           <button
             type="button"
+            disabled={isTransitioning}
             className={openingSection === "mental" ? "is-opening" : ""}
             onClick={() => openTool("mental")}
           >
@@ -63,6 +63,7 @@ export const WorldXPage: React.FC = () => {
           </button>
           <button
             type="button"
+            disabled={isTransitioning}
             className={openingSection === "finance" ? "is-opening" : ""}
             onClick={() => openTool("finance")}
           >

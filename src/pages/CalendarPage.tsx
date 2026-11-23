@@ -238,7 +238,7 @@ export const CalendarPage: React.FC<CalendarPageProps> = ({ onBack }) => {
   return (
     <main className="wm-calendar-page">
       <header className="wm-calendar-header">
-        <button type="button" className="wm-small-back" onClick={onBack}>← Mundo X</button>
+        <button type="button" className="wm-small-back" onClick={onBack}>← Mundo Acima da Névoa</button>
         <div>
           <span className="wm-eyebrow">Calendário</span>
           <h2>{view === "month" ? monthLabel : weekLabel}</h2>

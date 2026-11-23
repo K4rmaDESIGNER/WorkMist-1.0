@@ -1,4 +1,5 @@
 import React from "react";
+import doorImage from "../../assets/door.png";
 
 interface GuildDoorTransitionProps {
   active: boolean;
@@ -10,10 +11,10 @@ export const GuildDoorTransition: React.FC<GuildDoorTransitionProps> = ({ active
   return (
     <div className="wm-overlay wm-doors-overlay" aria-hidden="true">
       <div className="wm-door wm-door-left">
-        <div className="wm-door-planks" />
+        <img className="wm-door-art" src={doorImage} alt="" draggable={false} />
       </div>
       <div className="wm-door wm-door-right">
-        <div className="wm-door-planks" />
+        <img className="wm-door-art" src={doorImage} alt="" draggable={false} />
       </div>
       <div className="wm-door-badge">GUILDA</div>
     </div>

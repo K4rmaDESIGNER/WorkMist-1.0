@@ -1,8 +1,17 @@
 import React, { useMemo, useState } from "react";
+import {
+  createTwoYearCalisthenicsPlan,
+  TWO_YEAR_PLAN_ID_PREFIX,
+} from "../data/twoYearCalisthenicsPlan";
 import { useUserStore } from "../store/useUserStore";
-import type { SanctuaryExercise, SanctuaryLevel } from "../types/exercise";
-import type { AttributeKey, RankTier } from "../types/user";
+import type {
+  ExerciseRewardAttribute,
+  SanctuaryExercise,
+  SanctuaryLevel,
+} from "../types/exercise";
+import type { RankTier } from "../types/user";
 import { calculateRankFromAttributes, isRankAllowed } from "../systems/progression/ranks";
+import { isExerciseScheduledOn } from "../systems/sanctuary/schedule";
 import { formatDateKey, getEffectiveNow } from "../systems/time/clock";
 
 interface SanctuaryPageProps {
@@ -10,12 +19,9 @@ interface SanctuaryPageProps {
 }
 
 const RANKS: RankTier[] = ["E", "D", "C", "B", "A", "S"];
-const ATTRIBUTES: Array<{ key: AttributeKey; name: string }> = [
+const ATTRIBUTES: Array<{ key: ExerciseRewardAttribute; name: string }> = [
   { key: "STR", name: "Força física" },
-  { key: "INT", name: "Inteligência" },
   { key: "DEX", name: "Resistência" },
-  { key: "WIS", name: "Sabedoria" },
-  { key: "FIN", name: "Financeiro" },
 ];
 
 function makeId(prefix: string): string {
@@ -39,7 +45,9 @@ export const SanctuaryPage: React.FC<SanctuaryPageProps> = ({ onBack }) => {
   const completeSanctuaryWorkout = useUserStore((state) => state.completeSanctuaryWorkout);
 
   const userRank = calculateRankFromAttributes(attributes).rank;
-  const today = formatDateKey(getEffectiveNow(manualDateOverride));
+  const effectiveNow = getEffectiveNow(manualDateOverride);
+  const today = formatDateKey(effectiveNow);
+  const todayDayOfWeek = effectiveNow.getDay();
   const isWorkoutCompletedToday = sanctuary.lastCompletedDayKey === today;
   const [selectedLevelId, setSelectedLevelId] = useState(sanctuary.levels[0]?.id ?? "");
   const [levelFormOpen, setLevelFormOpen] = useState(false);
@@ -52,7 +60,7 @@ export const SanctuaryPage: React.FC<SanctuaryPageProps> = ({ onBack }) => {
   const [measurementType, setMeasurementType] = useState<"reps" | "time">("reps");
   const [targetValue, setTargetValue] = useState("10");
   const [timeUnit, setTimeUnit] = useState<"seconds" | "minutes">("seconds");
-  const [exerciseRewardAttribute, setExerciseRewardAttribute] = useState<AttributeKey>("STR");
+  const [exerciseRewardAttribute, setExerciseRewardAttribute] = useState<ExerciseRewardAttribute>("STR");
   const [exerciseRewardAmount, setExerciseRewardAmount] = useState("0.05");
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -62,17 +70,35 @@ export const SanctuaryPage: React.FC<SanctuaryPageProps> = ({ onBack }) => {
   );
   const selectedLevel =
     sortedLevels.find((level) => level.id === selectedLevelId) ?? sortedLevels[0];
+  const todaysExercises = selectedLevel?.exercises.filter((exercise) =>
+    isExerciseScheduledOn(exercise, todayDayOfWeek)
+  ) ?? [];
+  const hasTwoYearPlan = sanctuary.levels.some((level) =>
+    level.id.startsWith(TWO_YEAR_PLAN_ID_PREFIX)
+  );
   const canAccessLevel = selectedLevel
     ? isRankAllowed(userRank, selectedLevel.requiredRank)
     : false;
   const allExercisesComplete = Boolean(
-    selectedLevel &&
-    selectedLevel.exercises.length > 0 &&
-    selectedLevel.exercises.every((exercise) => exercise.completed)
+    todaysExercises.length > 0 &&
+    todaysExercises.every((exercise) => exercise.completed)
   );
 
   const saveLevels = (levels: SanctuaryLevel[]) => {
     replaceSanctuary({ ...sanctuary, levels });
+  };
+
+  const loadTwoYearPlan = () => {
+    if (hasTwoYearPlan) return;
+    if (!window.confirm(
+      "Adicionar as 24 fases da trilha ao Santuário? Suas listas atuais serão mantidas."
+    )) return;
+
+    const firstLevelNumber =
+      Math.max(0, ...sanctuary.levels.map((level) => level.levelNumber)) + 1;
+    const plan = createTwoYearCalisthenicsPlan(firstLevelNumber);
+    saveLevels([...sanctuary.levels, ...plan]);
+    setSelectedLevelId(plan[0].id);
   };
 
   const openNewLevel = () => {
@@ -110,6 +136,8 @@ export const SanctuaryPage: React.FC<SanctuaryPageProps> = ({ onBack }) => {
       levelNumber: number,
       requiredRank,
       exercises: existing?.exercises ?? [],
+      name: existing?.name,
+      description: existing?.description,
     };
     saveLevels(
       existing
@@ -158,9 +186,20 @@ export const SanctuaryPage: React.FC<SanctuaryPageProps> = ({ onBack }) => {
     const name = exerciseName.trim();
     const target = Number(targetValue.replace(",", "."));
     const reward = Number(exerciseRewardAmount.replace(",", "."));
-    if (!name || !Number.isFinite(target) || target <= 0 ||
+    const validTarget = measurementType === "reps"
+      ? Number.isInteger(target) && target >= 1
+      : Number.isFinite(target) && target > 0;
+    if (!name || !validTarget ||
       !Number.isFinite(reward) || reward < 0 || reward > 1) {
-      setFormError("Informe o nome, uma meta maior que zero e uma recompensa entre 0 e 1.");
+      setFormError(
+        measurementType === "reps"
+          ? "Informe o nome, uma quantidade inteira de repetições e uma recompensa entre 0 e 1."
+          : "Informe o nome, uma duração maior que zero e uma recompensa entre 0 e 1."
+      );
+      return;
+    }
+    if (exerciseRewardAttribute !== "STR" && exerciseRewardAttribute !== "DEX") {
+      setFormError("Exercícios do Santuário só podem recompensar STR ou DEX.");
       return;
     }
     const existing = selectedLevel.exercises.find((exercise) => exercise.id === editingExerciseId);
@@ -204,12 +243,28 @@ export const SanctuaryPage: React.FC<SanctuaryPageProps> = ({ onBack }) => {
         <div className="wm-sanctuary-rank">Seu rank <strong>{userRank}</strong></div>
       </header>
 
+      {hasTwoYearPlan && (
+        <aside className="wm-sanctuary-guidance">
+          <strong>Trilha progressiva de 24 meses</strong>
+          <p>Seg/qua/sex: força; ter/qui/sáb: caminhada leve e mobilidade; domingo: descanso.</p>
+          <p>Repita ou recue uma fase se a técnica ou recuperação não estiver boa. Não treine até a falha; pare diante de dor aguda. Se você tem lesão ou condição de saúde, procure orientação profissional antes de avançar.</p>
+          <p>O rank geral usa STR, INT, DEX, WIS e FIN. Os exercícios elevam apenas STR/DEX; use suas missões manuais para os demais atributos. A trilha não garante rank S nem nível atlético profissional em um prazo fixo.</p>
+        </aside>
+      )}
+
       <div className="wm-sanctuary-layout">
         <aside className="wm-level-list">
           <div className="wm-level-list-header">
             <h3>Listas de treino</h3>
             <button type="button" onClick={openNewLevel}>+ Nível</button>
           </div>
+          {!hasTwoYearPlan ? (
+            <button type="button" className="wm-plan-load-button" onClick={loadTwoYearPlan}>
+              Adicionar trilha de 24 meses
+            </button>
+          ) : (
+            <p className="wm-plan-loaded">Trilha de 24 meses adicionada</p>
+          )}
           {sortedLevels.map((level) => {
             const allowed = isRankAllowed(userRank, level.requiredRank);
             return (
@@ -224,7 +279,8 @@ export const SanctuaryPage: React.FC<SanctuaryPageProps> = ({ onBack }) => {
                 onClick={() => setSelectedLevelId(level.id)}
               >
                 <span>Nível {level.levelNumber}</span>
-                <strong>Rank {level.requiredRank}{!allowed ? " • Bloqueado" : ""}</strong>
+                <strong>{level.name ?? `Rank ${level.requiredRank}`}</strong>
+                <small>Rank {level.requiredRank}{!allowed ? " • Bloqueado" : ""}</small>
                 <small>{level.exercises.length} exercício(s)</small>
               </button>
             );
@@ -237,8 +293,8 @@ export const SanctuaryPage: React.FC<SanctuaryPageProps> = ({ onBack }) => {
             <>
               <header className="wm-workout-header">
                 <div>
-                  <span className="wm-eyebrow">Treino diário • Rank {selectedLevel.requiredRank}</span>
-                  <h3>Nível {selectedLevel.levelNumber}</h3>
+                  <span className="wm-eyebrow">Agenda semanal • Rank {selectedLevel.requiredRank}</span>
+                  <h3>{selectedLevel.name ?? `Nível ${selectedLevel.levelNumber}`}</h3>
                 </div>
                 <div className="wm-level-actions">
                   <button type="button" onClick={() => openEditLevel(selectedLevel)}>Editar nível</button>
@@ -250,6 +306,10 @@ export const SanctuaryPage: React.FC<SanctuaryPageProps> = ({ onBack }) => {
                   </button>
                 </div>
               </header>
+
+              {selectedLevel.description && (
+                <p className="wm-phase-description">{selectedLevel.description}</p>
+              )}
 
               {!canAccessLevel && (
                 <div className="wm-level-lock">
@@ -263,7 +323,7 @@ export const SanctuaryPage: React.FC<SanctuaryPageProps> = ({ onBack }) => {
               )}
 
               <div className="wm-exercise-list">
-                {selectedLevel.exercises.map((exercise) => (
+                {todaysExercises.map((exercise) => (
                   <article className={`wm-exercise-card${exercise.completed ? " is-complete" : ""}`} key={exercise.id}>
                     <button
                       type="button"
@@ -304,6 +364,9 @@ export const SanctuaryPage: React.FC<SanctuaryPageProps> = ({ onBack }) => {
                     </div>
                   </article>
                 ))}
+                {selectedLevel.exercises.length > 0 && todaysExercises.length === 0 && (
+                  <p className="wm-sanctuary-empty">Descanso programado para hoje. A recuperação também faz parte do progresso.</p>
+                )}
                 {selectedLevel.exercises.length === 0 && (
                   <p className="wm-sanctuary-empty">Nenhum exercício nesta lista. Use “Exercício” para adicionar.</p>
                 )}
@@ -311,17 +374,21 @@ export const SanctuaryPage: React.FC<SanctuaryPageProps> = ({ onBack }) => {
 
               <footer className="wm-workout-footer">
                 <span>
-                  {selectedLevel.exercises.filter((exercise) => exercise.completed).length}
+                  {todaysExercises.filter((exercise) => exercise.completed).length}
                   {" de "}
-                  {selectedLevel.exercises.length} concluídos
+                  {todaysExercises.length} concluídos hoje
                 </span>
                 <button
                   type="button"
                   className="wm-complete-workout"
-                  disabled={!canAccessLevel || !allExercisesComplete || isWorkoutCompletedToday}
+                  disabled={!canAccessLevel || !allExercisesComplete || isWorkoutCompletedToday || todaysExercises.length === 0}
                   onClick={() => completeSanctuaryWorkout(selectedLevel.id)}
                 >
-                  {isWorkoutCompletedToday ? "Treino concluído" : "Concluir treino do dia"}
+                  {isWorkoutCompletedToday
+                    ? "Treino concluído"
+                    : todaysExercises.length === 0
+                      ? "Descanso programado"
+                      : "Concluir treino do dia"}
                 </button>
               </footer>
             </>
@@ -372,7 +439,7 @@ export const SanctuaryPage: React.FC<SanctuaryPageProps> = ({ onBack }) => {
                   <label>{measurementType === "reps" ? "Quantidade de repetições" : "Duração"}
                     <input
                       type="number"
-                      min="0.1"
+                      min={measurementType === "reps" ? "1" : "0.1"}
                       step={measurementType === "reps" ? "1" : "0.5"}
                       value={targetValue}
                       onChange={(event) => setTargetValue(event.target.value)}
@@ -389,7 +456,7 @@ export const SanctuaryPage: React.FC<SanctuaryPageProps> = ({ onBack }) => {
                   )}
                 </div>
                 <label>Atributo de recompensa
-                  <select value={exerciseRewardAttribute} onChange={(event) => setExerciseRewardAttribute(event.target.value as AttributeKey)}>
+                  <select value={exerciseRewardAttribute} onChange={(event) => setExerciseRewardAttribute(event.target.value as ExerciseRewardAttribute)}>
                     {ATTRIBUTES.map((attribute) => <option key={attribute.key} value={attribute.key}>{attribute.name} ({attribute.key})</option>)}
                   </select>
                 </label>

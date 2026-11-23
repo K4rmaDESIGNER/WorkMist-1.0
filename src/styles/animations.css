@@ -10,14 +10,21 @@
 }
 
 /* X: Nuvem cinza vindo das laterais */
-.wm-fog-left,
-.wm-fog-right {
+.wm-fog-half {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 58%;
-  background: radial-gradient(circle at 50% 50%, rgba(210, 214, 220, 0.96), rgba(115, 122, 132, 0.94));
-  filter: blur(18px);
+  width: 62%;
+  overflow: hidden;
+}
+
+.wm-fog-half img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  filter: blur(10px);
+  user-select: none;
 }
 
 .wm-fog-left {
@@ -28,6 +35,10 @@
 .wm-fog-right {
   right: -10%;
   animation: fogSlideRight 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.wm-fog-right img {
+  transform: scaleX(-1);
 }
 
 .wm-fog-label {
@@ -60,21 +71,36 @@
   top: 0;
   bottom: 0;
   width: 50%;
-  background: linear-gradient(90deg, #4b2b16, #6b3e20 50%, #3d2210);
-  border: 3px solid #261408;
-  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.65);
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+.wm-doors-overlay {
+  perspective: 1200px;
+}
+
+.wm-door-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  user-select: none;
+}
+
+.wm-door-right .wm-door-art {
+  transform: scaleX(-1);
 }
 
 .wm-door-left {
   left: 0;
   transform-origin: left center;
-  animation: doorSwingLeft 1.05s ease-in-out forwards;
+  animation: doorSwingLeft 1.2s cubic-bezier(0.65, 0, 0.35, 1) forwards;
 }
 
 .wm-door-right {
   right: 0;
   transform-origin: right center;
-  animation: doorSwingRight 1.05s ease-in-out forwards;
+  animation: doorSwingRight 1.2s cubic-bezier(0.65, 0, 0.35, 1) forwards;
 }
 
 .wm-door-badge {
@@ -87,18 +113,20 @@
   border: 1px solid #b5843b;
   padding: 10px 24px;
   border-radius: 8px;
-  animation: fadePulse 1.05s ease forwards;
+  animation: fadePulse 1.2s ease forwards;
 }
 
 @keyframes doorSwingLeft {
   0% { transform: translateX(-100%) rotateY(35deg); }
-  45% { transform: translateX(0%) rotateY(0deg); }
+  48% { transform: translateX(22%) rotateY(0deg); }
+  52% { transform: translateX(22%) rotateY(0deg); }
   100% { transform: translateX(-100%) rotateY(35deg); }
 }
 
 @keyframes doorSwingRight {
   0% { transform: translateX(100%) rotateY(-35deg); }
-  45% { transform: translateX(0%) rotateY(0deg); }
+  48% { transform: translateX(-22%) rotateY(0deg); }
+  52% { transform: translateX(-22%) rotateY(0deg); }
   100% { transform: translateX(100%) rotateY(-35deg); }
 }
 

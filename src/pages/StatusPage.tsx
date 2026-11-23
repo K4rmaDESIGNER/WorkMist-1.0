@@ -73,8 +73,8 @@ export const StatusPage: React.FC<StatusPageProps> = ({ onBack }) => {
         <article className="wm-status-panel wm-radar-panel">
           <div className="wm-status-panel-heading">
             <div>
-              <span className="wm-eyebrow">Desempenho geral</span>
-              <h3>Radar de atributos</h3>
+              <span className="wm-eyebrow">Seu rank</span>
+              <strong className="wm-radar-rank-value">{rank}</strong>
             </div>
             <span className="wm-average-badge">Média {average.toFixed(2)}</span>
           </div>
@@ -111,9 +111,6 @@ export const StatusPage: React.FC<StatusPageProps> = ({ onBack }) => {
               );
             })}
             <polygon points={polygonPoints} className="wm-radar-data" />
-            {radarPoints.map((point, index) => (
-              <circle key={ATTRIBUTE_ORDER[index]} cx={point.x} cy={point.y} r="4" className="wm-radar-point" />
-            ))}
           </svg>
           <p className="wm-radar-scale">Escala dinâmica: 0–{scale.toFixed(1)}</p>
         </article>

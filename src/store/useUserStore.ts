@@ -18,6 +18,7 @@ import { evaluateOverdueMissions } from "../systems/time/deadlines";
 import { getEffectiveNow } from "../systems/time/clock";
 import { formatDateKey } from "../systems/time/clock";
 import { calculateRankFromAttributes, isRankAllowed } from "../systems/progression/ranks";
+import { isExerciseScheduledOn } from "../systems/sanctuary/schedule";
 
 interface UserStoreState {
   data: WorkMistBackupData;
@@ -383,8 +384,14 @@ export const useUserStore = create<UserStoreState>((set, get) => ({
     const sanctuary = current.worldY.sanctuary;
     if (sanctuary.lastCompletedDayKey === todayKey) return;
     const level = sanctuary.levels.find((item) => item.id === levelId);
+    const exercise = level?.exercises.find((item) => item.id === exerciseId);
     const rank = calculateRankFromAttributes(current.userStatus.attributes).rank;
-    if (!level || !isRankAllowed(rank, level.requiredRank)) return;
+    if (
+      !level ||
+      !exercise ||
+      !isExerciseScheduledOn(exercise, now.getDay()) ||
+      !isRankAllowed(rank, level.requiredRank)
+    ) return;
 
     const shouldResetProgress =
       (Boolean(sanctuary.progressDayKey) && sanctuary.progressDayKey !== todayKey) ||
@@ -430,8 +437,6 @@ export const useUserStore = create<UserStoreState>((set, get) => ({
     const rank = calculateRankFromAttributes(current.userStatus.attributes).rank;
     if (
       !level ||
-      level.exercises.length === 0 ||
-      !level.exercises.every((exercise) => exercise.completed) ||
       sanctuary.progressDayKey !== todayKey ||
       sanctuary.lastCompletedDayKey === todayKey ||
       !isRankAllowed(rank, level.requiredRank)
@@ -439,7 +444,14 @@ export const useUserStore = create<UserStoreState>((set, get) => ({
       return;
     }
 
-    const attributes = level.exercises.reduce(
+    const todaysExercises = level.exercises.filter((exercise) =>
+      isExerciseScheduledOn(exercise, now.getDay())
+    );
+    if (todaysExercises.length === 0 || !todaysExercises.every((exercise) => exercise.completed)) {
+      return;
+    }
+
+    const attributes = todaysExercises.reduce(
       (currentAttributes, exercise) =>
         applyAttributeDelta(
           currentAttributes,
@@ -455,7 +467,7 @@ export const useUserStore = create<UserStoreState>((set, get) => ({
         attributes,
         vitality: drainForWorkoutCompletion(
           current.userStatus.vitality,
-          level.exercises.length
+          todaysExercises.length
         ),
       },
       worldY: {
