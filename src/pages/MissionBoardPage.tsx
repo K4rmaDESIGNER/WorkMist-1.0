@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState } from "react";
 import { useUserStore } from "../store/useUserStore";
+import { ColorPalettePicker } from "../components/ColorPalettePicker";
 import type { MissionItem, PinColor } from "../types/mission";
 import type { AttributeKey } from "../types/user";
 
@@ -8,13 +9,18 @@ interface MissionBoardPageProps {
 }
 
 const PIN_COLORS: Record<PinColor, string> = {
-  red: "#cf4b40",
-  blue: "#4b8ac6",
-  green: "#5b9c68",
-  yellow: "#d8ad3d",
-  purple: "#9b6db1",
-  orange: "#d98243",
+  red: "#50bf68",
+  blue: "#59b86e",
+  green: "#599e68",
+  yellow: "#4ec769",
+  purple: "#70ae7d",
+  orange: "#54c86d",
 };
+const DEFAULT_PIN_COLOR = PIN_COLORS.yellow;
+
+function resolvePinColor(color: string): string {
+  return PIN_COLORS[color as PinColor] ?? color;
+}
 
 const ATTRIBUTES: Array<{ key: AttributeKey; label: string }> = [
   { key: "STR", label: "Força física" },
@@ -23,8 +29,6 @@ const ATTRIBUTES: Array<{ key: AttributeKey; label: string }> = [
   { key: "WIS", label: "Sabedoria" },
   { key: "FIN", label: "Financeiro" },
 ];
-
-const STRING_COLORS = ["#c0392b", "#2471a3", "#239b56", "#d4ac0d", "#884ea0", "#d35400"];
 
 function makeId(prefix: string): string {
   return `${prefix}-${globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`}`;
@@ -74,10 +78,10 @@ export const MissionBoardPage: React.FC<MissionBoardPageProps> = ({ onBack }) =>
   const [selectedMissionId, setSelectedMissionId] = useState<string | null>(null);
   const [isLinking, setIsLinking] = useState(false);
   const [linkSourceId, setLinkSourceId] = useState<string | null>(null);
-  const [linkColor, setLinkColor] = useState(STRING_COLORS[0]);
+  const [linkColor, setLinkColor] = useState("#3bb055");
   const [missionTitle, setMissionTitle] = useState("");
   const [missionDescription, setMissionDescription] = useState("");
-  const [missionPinColor, setMissionPinColor] = useState<PinColor>("yellow");
+  const [missionPinColor, setMissionPinColor] = useState(DEFAULT_PIN_COLOR);
   const [missionStartAt, setMissionStartAt] = useState("");
   const [missionDeadlineAt, setMissionDeadlineAt] = useState("");
   const [rewardAttribute, setRewardAttribute] = useState<AttributeKey>("STR");
@@ -104,7 +108,7 @@ export const MissionBoardPage: React.FC<MissionBoardPageProps> = ({ onBack }) =>
     setEditingMissionId(null);
     setMissionTitle("");
     setMissionDescription("");
-    setMissionPinColor("yellow");
+    setMissionPinColor(DEFAULT_PIN_COLOR);
     setMissionStartAt("");
     setMissionDeadlineAt("");
     setRewardAttribute("STR");
@@ -117,7 +121,7 @@ export const MissionBoardPage: React.FC<MissionBoardPageProps> = ({ onBack }) =>
     setEditingMissionId(mission.id);
     setMissionTitle(mission.title);
     setMissionDescription(mission.description);
-    setMissionPinColor(mission.pinColor);
+    setMissionPinColor(resolvePinColor(mission.pinColor));
     setMissionStartAt(toLocalDateTime(mission.startAt));
     setMissionDeadlineAt(toLocalDateTime(mission.deadlineAt));
     setRewardAttribute(mission.rewardAttribute);
@@ -276,19 +280,7 @@ export const MissionBoardPage: React.FC<MissionBoardPageProps> = ({ onBack }) =>
             </button>
             {isLinking && (
               <>
-                <span>Cor do barbante</span>
-                <div className="wm-string-colors">
-                  {STRING_COLORS.map((color) => (
-                    <button
-                      type="button"
-                      key={color}
-                      className={linkColor === color ? "is-selected" : ""}
-                      style={{ background: color }}
-                      onClick={() => setLinkColor(color)}
-                      aria-label={`Escolher barbante ${color}`}
-                    />
-                  ))}
-                </div>
+                <ColorPalettePicker legend="Cor do barbante" value={linkColor} onChange={setLinkColor} />
                 <span className="wm-link-instruction">
                   {linkSourceId ? "Selecione outra missão." : "Selecione a primeira missão."}
                 </span>
@@ -330,7 +322,6 @@ export const MissionBoardPage: React.FC<MissionBoardPageProps> = ({ onBack }) =>
                   key={mission.id}
                   className={[
                     "wm-mission-note",
-                    `pin-${mission.pinColor}`,
                     selectedMissionId === mission.id ? "is-selected" : "",
                     linkSourceId === mission.id ? "is-link-source" : "",
                     isLinking ? "is-link-target" : "",
@@ -346,7 +337,7 @@ export const MissionBoardPage: React.FC<MissionBoardPageProps> = ({ onBack }) =>
                   onPointerCancel={finishCardDrag}
                   onClick={() => onMissionClick(mission)}
                 >
-                  <span className="wm-mission-pin" aria-hidden="true" />
+                  <span className="wm-mission-pin" style={{ background: resolvePinColor(mission.pinColor) }} aria-hidden="true" />
                   <h3>{mission.title}</h3>
                   <p>{mission.description}</p>
                   {mission.deadlineAt && (
@@ -436,19 +427,7 @@ export const MissionBoardPage: React.FC<MissionBoardPageProps> = ({ onBack }) =>
                 />
               </label>
             </div>
-            <fieldset className="wm-pin-picker">
-              <legend>Alfinete</legend>
-              {(Object.keys(PIN_COLORS) as PinColor[]).map((color) => (
-                <button
-                  type="button"
-                  key={color}
-                  className={missionPinColor === color ? "is-selected" : ""}
-                  style={{ background: PIN_COLORS[color] }}
-                  onClick={() => setMissionPinColor(color)}
-                  aria-label={`Alfinete ${color}`}
-                />
-              ))}
-            </fieldset>
+            <ColorPalettePicker legend="Cor do alfinete" value={missionPinColor} onChange={setMissionPinColor} />
             {formError && <p className="wm-mission-form-error" role="alert">{formError}</p>}
             <div className="wm-mission-form-actions">
               <button type="button" onClick={() => setMissionFormOpen(false)}>Cancelar</button>

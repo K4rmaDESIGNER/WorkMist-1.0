@@ -1,4 +1,5 @@
 import type {
+  BodyMuscle,
   ExerciseRewardAttribute,
   SanctuaryExercise,
   SanctuaryLevel,
@@ -229,11 +230,13 @@ function createExercise(
   key: string,
   movement: Movement,
   rewardAttribute: ExerciseRewardAttribute,
-  daysOfWeek: number[]
+  daysOfWeek: number[],
+  muscleGroups: BodyMuscle[]
 ): SanctuaryExercise {
   return {
     id: `${levelId}-${key}`,
     name: movement.name,
+    muscleGroups,
     measurementType: movement.measurementType ?? "reps",
     targetValue: movement.target,
     timeUnit: movement.timeUnit,
@@ -249,23 +252,25 @@ export function createTwoYearCalisthenicsPlan(firstLevelNumber: number): Sanctua
     const month = index + 1;
     const id = `${TWO_YEAR_PLAN_ID_PREFIX}${String(month).padStart(2, "0")}`;
     const exercises: SanctuaryExercise[] = [
-      createExercise(id, "push", phase.push, "STR", STRENGTH_DAYS),
-      createExercise(id, "legs", phase.legs, "STR", STRENGTH_DAYS),
-      createExercise(id, "pull", phase.pull, "STR", STRENGTH_DAYS),
-      createExercise(id, "core", phase.core, "DEX", STRENGTH_DAYS),
+      createExercise(id, "push", phase.push, "STR", STRENGTH_DAYS, ["chest", "shoulders", "triceps"]),
+      createExercise(id, "legs", phase.legs, "STR", STRENGTH_DAYS, ["quadriceps", "glutes", "hamstrings"]),
+      createExercise(id, "pull", phase.pull, "STR", STRENGTH_DAYS, ["upperBack", "lats", "biceps", "forearms"]),
+      createExercise(id, "core", phase.core, "DEX", STRENGTH_DAYS, ["abs", "obliques", "lowerBack"]),
       createExercise(
         id,
         "walk",
         { name: "Caminhada leve", target: phase.walkMinutes, measurementType: "time", timeUnit: "minutes" },
         "DEX",
-        LIGHT_DAYS
+        LIGHT_DAYS,
+        ["quadriceps", "glutes", "calves"]
       ),
       createExercise(
         id,
         "mobility",
         { name: "Mobilidade confortável de ombros, coluna e quadril", target: phase.mobilityMinutes, measurementType: "time", timeUnit: "minutes" },
         "DEX",
-        LIGHT_DAYS
+        LIGHT_DAYS,
+        ["shoulders", "upperBack", "lowerBack", "glutes"]
       ),
     ];
 

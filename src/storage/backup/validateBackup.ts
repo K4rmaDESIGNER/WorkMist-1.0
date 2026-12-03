@@ -35,6 +35,10 @@ export function validateBackupData(raw: unknown): raw is WorkMistBackupData {
     (data.manualDateOverride === null || typeof data.manualDateOverride === "string") &&
     typeof data.holidaysMode === "boolean" &&
     userStatus !== null &&
+    (userStatus.bodyModel === undefined ||
+      userStatus.bodyModel === null ||
+      userStatus.bodyModel === "masculine" ||
+      userStatus.bodyModel === "feminine") &&
     attributes !== null &&
     ["STR", "INT", "DEX", "WIS", "FIN"].every(
       (key) => typeof attributes[key] === "number" && Number.isFinite(attributes[key])

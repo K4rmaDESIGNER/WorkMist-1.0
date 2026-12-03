@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import type { WorkMistBackupData } from "../types/backup";
-import type { AttributeKey } from "../types/user";
+import type { AttributeKey, BodyModel } from "../types/user";
 import type { MissionItem, MissionStatus, MissionStringLink } from "../types/mission";
 import type { SanctuaryState } from "../types/exercise";
 import {
@@ -22,6 +22,7 @@ import { isExerciseScheduledOn } from "../systems/sanctuary/schedule";
 
 interface UserStoreState {
   data: WorkMistBackupData;
+  setBodyModel: (bodyModel: BodyModel | null) => void;
   replaceAllData: (next: WorkMistBackupData) => void;
   resetAllData: () => void;
   setManualDateOverride: (dateStr: string | null) => void;
@@ -56,6 +57,18 @@ function persist(next: WorkMistBackupData): WorkMistBackupData {
 
 export const useUserStore = create<UserStoreState>((set, get) => ({
   data: loadLocalWorkMistData(),
+
+  setBodyModel: (bodyModel) => {
+    const current = get().data;
+    const next: WorkMistBackupData = {
+      ...current,
+      userStatus: {
+        ...current.userStatus,
+        bodyModel,
+      },
+    };
+    set({ data: persist(next) });
+  },
 
   replaceAllData: (next) => {
     set({ data: persist(next) });

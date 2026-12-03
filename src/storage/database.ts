@@ -18,6 +18,7 @@ export function createInitialWorkMistData(): WorkMistBackupData {
         WIS: 1.0,
         FIN: 1.0,
       },
+      bodyModel: null,
       vitality: {
         hp: 100,
         maxHp: 100,

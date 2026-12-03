@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useUserStore } from "../store/useUserStore";
+import { ColorPalettePicker } from "../components/ColorPalettePicker";
 import type { MentalBoard, MentalNodeItem, MentalStroke } from "../types/backup";
 import { sanitizeRichText } from "../systems/mental/richText";
 
@@ -47,7 +48,8 @@ export const MentalSpacePage: React.FC<MentalSpacePageProps> = ({ onBack }) => {
   const [zoom, setZoom] = useState(1);
   const [penMode, setPenMode] = useState(false);
   const [eraserMode, setEraserMode] = useState(false);
-  const [penColor, setPenColor] = useState("#ef4444");
+  const [penColor, setPenColor] = useState("#57dc74");
+  const [textColor, setTextColor] = useState("#3bd55d");
   const [penWidth, setPenWidth] = useState(4);
   const [previewStroke, setPreviewStroke] = useState<MentalStroke | null>(null);
   const [renamingBoardId, setRenamingBoardId] = useState<string | null>(null);
@@ -105,7 +107,7 @@ export const MentalSpacePage: React.FC<MentalSpacePageProps> = ({ onBack }) => {
       y: 150 + (activeBoard.nodes.length % 5) * 36,
       width: type === "image" ? 220 : 180,
       height: type === "image" ? 150 : 110,
-      color: type === "note" ? "#f4e8a8" : type === "balloon" ? "#dbeafe" : "#1f2937",
+      color: type === "note" ? "#b0ecbd" : type === "balloon" ? "#dffae5" : "#1f3724",
       imageMissing: type === "image",
     };
     saveBoard({ ...activeBoard, nodes: [...activeBoard.nodes, node] });
@@ -416,9 +418,7 @@ export const MentalSpacePage: React.FC<MentalSpacePageProps> = ({ onBack }) => {
           </button>
           {penMode && (
             <>
-              <label className="wm-pen-control">Traço
-                <input type="color" value={penColor} onChange={(event) => setPenColor(event.target.value)} />
-              </label>
+              <ColorPalettePicker legend="Cor do traço" value={penColor} onChange={setPenColor} />
               <label className="wm-pen-control">Grossura
                 <input
                   type="range"
@@ -472,30 +472,23 @@ export const MentalSpacePage: React.FC<MentalSpacePageProps> = ({ onBack }) => {
                         ))}
                       </div>
                       <span>Cor do texto</span>
-                      <div className="wm-format-row">
-                        {["#111827", "#dc2626", "#2563eb", "#15803d", "#9333ea", "#ffffff"].map((color) => (
-                          <button
-                            type="button"
-                            key={color}
-                            className="wm-text-color-swatch"
-                            style={{ background: color }}
-                            onMouseDown={(event) => event.preventDefault()}
-                            onClick={() => formatSelection("foreColor", color)}
-                            aria-label={`Cor de texto ${color}`}
-                          />
-                        ))}
-                      </div>
+                      <ColorPalettePicker
+                        legend="Cor do texto"
+                        value={textColor}
+                        onChange={(color) => {
+                          setTextColor(color);
+                          formatSelection("foreColor", color);
+                        }}
+                      />
                     </div>
                   )}
                 </>
               )}
-              <label>Cor
-                <input
-                  type="color"
-                  value={selectedNode.color ?? "#dbeafe"}
-                  onChange={(event) => updateNode(selectedNode.id, { color: event.target.value })}
-                />
-              </label>
+              <ColorPalettePicker
+                legend="Cor do bloco mental"
+                value={selectedNode.color ?? "#dffae5"}
+                onChange={(color) => updateNode(selectedNode.id, { color })}
+              />
               {selectedNode.type === "image" && (
                 <button type="button" onClick={() => replaceImage(selectedNode.id)}>
                   Selecionar imagem
@@ -582,7 +575,7 @@ export const MentalSpacePage: React.FC<MentalSpacePageProps> = ({ onBack }) => {
                   top: node.y,
                   width: node.width,
                   height: node.height,
-                  background: node.type === "image" ? "#1f2937" : node.color,
+                  background: node.type === "image" ? "#1f3724" : node.color,
                 }}
                 onPointerDown={(event) => startMove(event, node)}
                 onClick={(event) => {

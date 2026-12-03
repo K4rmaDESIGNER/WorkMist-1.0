@@ -16,6 +16,8 @@ const ATTRIBUTE_ORDER = ["STR", "INT", "DEX", "WIS", "FIN"] as const;
 export const StatusPage: React.FC<StatusPageProps> = ({ onBack }) => {
   const attributes = useUserStore((state) => state.data.userStatus.attributes);
   const vitality = useUserStore((state) => state.data.userStatus.vitality);
+  const bodyModel = useUserStore((state) => state.data.userStatus.bodyModel ?? null);
+  const setBodyModel = useUserStore((state) => state.setBodyModel);
   const applyNap = useUserStore((state) => state.applyNap);
   const [napMinutes, setNapMinutes] = useState("30");
   const [napMessage, setNapMessage] = useState("");
@@ -68,6 +70,16 @@ export const StatusPage: React.FC<StatusPageProps> = ({ onBack }) => {
           <strong>{rank}</strong>
         </div>
       </header>
+
+      <section className="wm-attribute-grid" aria-label="Atributos">
+        {ATTRIBUTE_ORDER.map((key) => (
+          <article className={`wm-attribute-card attr-${key.toLowerCase()}`} key={key}>
+            <span>{ATTRIBUTE_LABELS[key].short}</span>
+            <strong>{ATTRIBUTE_LABELS[key].name}</strong>
+            <output>{attributes[key].toFixed(2)}</output>
+          </article>
+        ))}
+      </section>
 
       <section className="wm-status-overview">
         <article className="wm-status-panel wm-radar-panel">
@@ -137,7 +149,10 @@ export const StatusPage: React.FC<StatusPageProps> = ({ onBack }) => {
               aria-valuemin={0}
               aria-valuemax={vitality.maxHp}
             >
-              <span className="is-hp" style={{ width: `${hpPercent}%` }} />
+              <span
+                className={`is-hp${hpPercent <= 25 ? " is-critical" : ""}`}
+                style={{ width: `${hpPercent}%` }}
+              />
             </div>
           </div>
 
@@ -187,15 +202,31 @@ export const StatusPage: React.FC<StatusPageProps> = ({ onBack }) => {
         </article>
       </section>
 
-      <section className="wm-attribute-grid" aria-label="Atributos">
-        {ATTRIBUTE_ORDER.map((key) => (
-          <article className={`wm-attribute-card attr-${key.toLowerCase()}`} key={key}>
-            <span>{ATTRIBUTE_LABELS[key].short}</span>
-            <strong>{ATTRIBUTE_LABELS[key].name}</strong>
-            <output>{attributes[key].toFixed(2)}</output>
-          </article>
-        ))}
+      <section className="wm-status-panel wm-body-profile-panel" aria-labelledby="wm-body-profile-heading">
+        <div>
+          <span className="wm-eyebrow">Personalização do Santuário</span>
+          <h3 id="wm-body-profile-heading">Modelo corporal</h3>
+          <p>Escolha a aparência do mapa muscular. Esta opção só altera o modelo exibido, não seus atributos.</p>
+        </div>
+        <div className="wm-body-profile-control">
+          <label htmlFor="wm-body-model">Configuração corporal</label>
+          <select
+            id="wm-body-model"
+            value={bodyModel ?? ""}
+            onChange={(event) => {
+              const value = event.target.value;
+              if (value === "" || value === "masculine" || value === "feminine") {
+                setBodyModel(value || null);
+              }
+            }}
+          >
+            <option value="">Não selecionado</option>
+            <option value="masculine">Masculino</option>
+            <option value="feminine">Feminino</option>
+          </select>
+        </div>
       </section>
+
     </main>
   );
 };

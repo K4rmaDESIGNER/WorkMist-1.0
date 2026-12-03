@@ -1,0 +1,393 @@
+{
+  "format": "workmist-sanctuary-plan",
+  "version": 1,
+  "name": "Trajetória de Calistenia — Rank E ao S",
+  "levels": [
+    {
+      "levelNumber": 1,
+      "requiredRank": "E",
+      "name": "E • Base de corpo inteiro",
+      "description": "Faça uma rodada por dia: uma série de cada exercício, em ritmo confortável e sem chegar à falha. Use a parede e a cadeira como apoio. Na remada, sente-se, passe uma toalha pelas solas dos pés e puxe levemente enquanto os pés resistem; não a prenda a móveis. Pare se sentir dor aguda, tontura ou perder a técnica; retome com uma variação mais fácil.",
+      "exercises": [
+        {
+          "name": "Flexão na parede",
+          "muscleGroups": ["chest", "shoulders", "triceps"],
+          "measurementType": "reps",
+          "targetValue": 8,
+          "rewardAttribute": "STR",
+          "rewardAmount": 0.15
+        },
+        {
+          "name": "Sentar e levantar de uma cadeira",
+          "muscleGroups": ["quadriceps", "glutes"],
+          "measurementType": "reps",
+          "targetValue": 8,
+          "rewardAttribute": "STR",
+          "rewardAmount": 0.15
+        },
+        {
+          "name": "Ponte glútea",
+          "muscleGroups": ["glutes", "hamstrings"],
+          "measurementType": "reps",
+          "targetValue": 10,
+          "rewardAttribute": "STR",
+          "rewardAmount": 0.14
+        },
+        {
+          "name": "Remada sentada auto-resistida, toalha nos pés",
+          "muscleGroups": ["upperBack", "lats", "biceps", "forearms"],
+          "measurementType": "reps",
+          "targetValue": 8,
+          "rewardAttribute": "STR",
+          "rewardAmount": 0.15
+        },
+        {
+          "name": "Bird-dog (por lado)",
+          "muscleGroups": ["abs", "obliques", "lowerBack", "glutes"],
+          "measurementType": "reps",
+          "targetValue": 6,
+          "rewardAttribute": "DEX",
+          "rewardAmount": 0.14
+        },
+        {
+          "name": "Elevação de panturrilhas com apoio",
+          "muscleGroups": ["calves"],
+          "measurementType": "reps",
+          "targetValue": 10,
+          "rewardAttribute": "DEX",
+          "rewardAmount": 0.14
+        },
+        {
+          "name": "Marcha estacionária controlada (por lado)",
+          "muscleGroups": ["quadriceps", "calves", "abs"],
+          "measurementType": "reps",
+          "targetValue": 8,
+          "rewardAttribute": "DEX",
+          "rewardAmount": 0.14
+        }
+      ]
+    },
+    {
+      "levelNumber": 2,
+      "requiredRank": "D",
+      "name": "D • Controle e amplitude",
+      "description": "Uma rodada diária, uma série por movimento. Na remada, mantenha a toalha passada pelos pés e use resistência leve, sem ancorá-la em móveis. Aumente a amplitude gradualmente e mantenha algumas repetições possíveis ao terminar; não force articulações. Se necessário, mantenha a variação do Rank E.",
+      "exercises": [
+        {
+          "name": "Flexão inclinada em apoio firme",
+          "muscleGroups": ["chest", "shoulders", "triceps"],
+          "measurementType": "reps",
+          "targetValue": 8,
+          "rewardAttribute": "STR",
+          "rewardAmount": 0.18
+        },
+        {
+          "name": "Agachamento livre até amplitude confortável",
+          "muscleGroups": ["quadriceps", "glutes", "adductors"],
+          "measurementType": "reps",
+          "targetValue": 10,
+          "rewardAttribute": "STR",
+          "rewardAmount": 0.18
+        },
+        {
+          "name": "Afundo reverso com apoio (por lado)",
+          "muscleGroups": ["quadriceps", "glutes", "hamstrings"],
+          "measurementType": "reps",
+          "targetValue": 6,
+          "rewardAttribute": "STR",
+          "rewardAmount": 0.18
+        },
+        {
+          "name": "Ponte glútea com pausa de 2 segundos",
+          "muscleGroups": ["glutes", "hamstrings"],
+          "measurementType": "reps",
+          "targetValue": 10,
+          "rewardAttribute": "STR",
+          "rewardAmount": 0.18
+        },
+        {
+          "name": "Remada sentada auto-resistida, toalha nos pés",
+          "muscleGroups": ["upperBack", "lats", "biceps", "forearms"],
+          "measurementType": "reps",
+          "targetValue": 10,
+          "rewardAttribute": "STR",
+          "rewardAmount": 0.18
+        },
+        {
+          "name": "Dead bug (por lado)",
+          "muscleGroups": ["abs", "obliques"],
+          "measurementType": "reps",
+          "targetValue": 8,
+          "rewardAttribute": "DEX",
+          "rewardAmount": 0.15
+        },
+        {
+          "name": "Elevação de panturrilhas com descida lenta",
+          "muscleGroups": ["calves"],
+          "measurementType": "reps",
+          "targetValue": 12,
+          "rewardAttribute": "DEX",
+          "rewardAmount": 0.15
+        }
+      ]
+    },
+    {
+      "levelNumber": 3,
+      "requiredRank": "C",
+      "name": "C • Estabilidade unilateral",
+      "description": "Uma rodada diária, uma série por movimento. Na remada, use a toalha passada pelos pés com resistência leve e sem ancoragem externa. Use apoio no afundo e na panturrilha unilateral; priorize equilíbrio e controle. Se a recuperação piorar, volte à variação anterior e reduza as repetições.",
+      "exercises": [
+        {
+          "name": "Flexão com joelhos apoiados",
+          "muscleGroups": ["chest", "shoulders", "triceps"],
+          "measurementType": "reps",
+          "targetValue": 8,
+          "rewardAttribute": "STR",
+          "rewardAmount": 0.22
+        },
+        {
+          "name": "Agachamento dividido com apoio (por lado)",
+          "muscleGroups": ["quadriceps", "glutes", "adductors"],
+          "measurementType": "reps",
+          "targetValue": 8,
+          "rewardAttribute": "STR",
+          "rewardAmount": 0.22
+        },
+        {
+          "name": "Ponte glútea alternando a marcha",
+          "muscleGroups": ["glutes", "hamstrings", "abs"],
+          "measurementType": "reps",
+          "targetValue": 6,
+          "rewardAttribute": "STR",
+          "rewardAmount": 0.2
+        },
+        {
+          "name": "Remada auto-resistida com toalha nos pés e pausa",
+          "muscleGroups": ["upperBack", "lats", "biceps", "forearms"],
+          "measurementType": "reps",
+          "targetValue": 10,
+          "rewardAttribute": "STR",
+          "rewardAmount": 0.22
+        },
+        {
+          "name": "Prancha com joelhos apoiados",
+          "muscleGroups": ["abs", "obliques"],
+          "measurementType": "time",
+          "targetValue": 20,
+          "timeUnit": "seconds",
+          "rewardAttribute": "DEX",
+          "rewardAmount": 0.2
+        },
+        {
+          "name": "Elevação unilateral de panturrilha com apoio (por lado)",
+          "muscleGroups": ["calves"],
+          "measurementType": "reps",
+          "targetValue": 8,
+          "rewardAttribute": "DEX",
+          "rewardAmount": 0.18
+        },
+        {
+          "name": "Marcha com joelho elevado e controle (por lado)",
+          "muscleGroups": ["quadriceps", "calves", "abs"],
+          "measurementType": "reps",
+          "targetValue": 10,
+          "rewardAttribute": "DEX",
+          "rewardAmount": 0.18
+        }
+      ]
+    },
+    {
+      "levelNumber": 4,
+      "requiredRank": "B",
+      "name": "B • Força básica",
+      "description": "Uma rodada diária, uma série por movimento, sem chegar à falha. Na remada, passe a toalha pelos pés e puxe contra resistência leve, sem prendê-la a móveis. Faça flexões tradicionais apenas se mantiver o tronco alinhado; caso contrário, use a versão com joelhos apoiados. Descanse entre exercícios quando precisar.",
+      "exercises": [
+        {
+          "name": "Flexão tradicional (ou com joelhos apoiados)",
+          "muscleGroups": ["chest", "shoulders", "triceps"],
+          "measurementType": "reps",
+          "targetValue": 6,
+          "rewardAttribute": "STR",
+          "rewardAmount": 0.26
+        },
+        {
+          "name": "Agachamento búlgaro assistido (por lado)",
+          "muscleGroups": ["quadriceps", "glutes", "adductors"],
+          "measurementType": "reps",
+          "targetValue": 6,
+          "rewardAttribute": "STR",
+          "rewardAmount": 0.26
+        },
+        {
+          "name": "Ponte glútea unilateral (por lado)",
+          "muscleGroups": ["glutes", "hamstrings"],
+          "measurementType": "reps",
+          "targetValue": 8,
+          "rewardAttribute": "STR",
+          "rewardAmount": 0.24
+        },
+        {
+          "name": "Remada auto-resistida com toalha nos pés (por lado)",
+          "muscleGroups": ["upperBack", "lats", "biceps", "forearms"],
+          "measurementType": "reps",
+          "targetValue": 8,
+          "rewardAttribute": "STR",
+          "rewardAmount": 0.26
+        },
+        {
+          "name": "Toque no ombro em prancha alta (por lado)",
+          "muscleGroups": ["abs", "obliques", "shoulders"],
+          "measurementType": "reps",
+          "targetValue": 8,
+          "rewardAttribute": "DEX",
+          "rewardAmount": 0.24
+        },
+        {
+          "name": "Elevação unilateral de panturrilha (por lado)",
+          "muscleGroups": ["calves"],
+          "measurementType": "reps",
+          "targetValue": 10,
+          "rewardAttribute": "DEX",
+          "rewardAmount": 0.2
+        },
+        {
+          "name": "Mountain climber lento (por lado)",
+          "muscleGroups": ["abs", "obliques", "quadriceps", "shoulders"],
+          "measurementType": "reps",
+          "targetValue": 8,
+          "rewardAttribute": "DEX",
+          "rewardAmount": 0.22
+        }
+      ]
+    },
+    {
+      "levelNumber": 5,
+      "requiredRank": "A",
+      "name": "A • Força e tempo",
+      "description": "Uma rodada diária, uma série por movimento e técnica limpa. Na remada, use a toalha passada pelos pés com resistência leve, sem ancoragem externa. Controle a descida, use apoio para o agachamento unilateral e interrompa a série antes de perder a forma. Em dias de cansaço, escolha a variação do Rank B.",
+      "exercises": [
+        {
+          "name": "Flexão com descida de 3 segundos",
+          "muscleGroups": ["chest", "shoulders", "triceps"],
+          "measurementType": "reps",
+          "targetValue": 6,
+          "rewardAttribute": "STR",
+          "rewardAmount": 0.3
+        },
+        {
+          "name": "Agachamento unilateral até cadeira com apoio (por lado)",
+          "muscleGroups": ["quadriceps", "glutes", "adductors"],
+          "measurementType": "reps",
+          "targetValue": 5,
+          "rewardAttribute": "STR",
+          "rewardAmount": 0.3
+        },
+        {
+          "name": "Caminhada de isquiotibiais a partir da ponte",
+          "muscleGroups": ["hamstrings", "glutes"],
+          "measurementType": "reps",
+          "targetValue": 6,
+          "rewardAttribute": "STR",
+          "rewardAmount": 0.28
+        },
+        {
+          "name": "Remada auto-resistida com toalha nos pés e tempo lento",
+          "muscleGroups": ["upperBack", "lats", "biceps", "forearms"],
+          "measurementType": "reps",
+          "targetValue": 10,
+          "rewardAttribute": "STR",
+          "rewardAmount": 0.3
+        },
+        {
+          "name": "Elevação Y-T-W de bruços com pausa",
+          "muscleGroups": ["upperBack", "shoulders", "lats"],
+          "measurementType": "reps",
+          "targetValue": 6,
+          "rewardAttribute": "DEX",
+          "rewardAmount": 0.3
+        },
+        {
+          "name": "Hollow hold (posição compacta)",
+          "muscleGroups": ["abs", "obliques"],
+          "measurementType": "time",
+          "targetValue": 20,
+          "timeUnit": "seconds",
+          "rewardAttribute": "DEX",
+          "rewardAmount": 0.25
+        },
+        {
+          "name": "Elevação unilateral de panturrilha com pausa (por lado)",
+          "muscleGroups": ["calves"],
+          "measurementType": "reps",
+          "targetValue": 10,
+          "rewardAttribute": "DEX",
+          "rewardAmount": 0.22
+        }
+      ]
+    },
+    {
+      "levelNumber": 6,
+      "requiredRank": "S",
+      "name": "S • Calistenia avançada",
+      "description": "Uma rodada diária, uma série por movimento, mantendo algumas repetições em reserva. Na remada, use a toalha passada pelos pés com resistência leve e sem ancoragem externa. Use versões inclinadas ou assistidas sempre que necessário; não faça variações avançadas com dor, instabilidade ou perda de técnica. A progressão do rank depende dos atributos e das regras do WorkMist.",
+      "exercises": [
+        {
+          "name": "Flexão arqueiro inclinada ou assistida (por lado)",
+          "muscleGroups": ["chest", "shoulders", "triceps"],
+          "measurementType": "reps",
+          "targetValue": 4,
+          "rewardAttribute": "STR",
+          "rewardAmount": 0.34
+        },
+        {
+          "name": "Agachamento unilateral até alvo com apoio (por lado)",
+          "muscleGroups": ["quadriceps", "glutes", "adductors"],
+          "measurementType": "reps",
+          "targetValue": 5,
+          "rewardAttribute": "STR",
+          "rewardAmount": 0.34
+        },
+        {
+          "name": "Ponte glútea unilateral com pausa (por lado)",
+          "muscleGroups": ["glutes", "hamstrings"],
+          "measurementType": "reps",
+          "targetValue": 8,
+          "rewardAttribute": "STR",
+          "rewardAmount": 0.3
+        },
+        {
+          "name": "Remada auto-resistida com toalha nos pés e pausa longa (por lado)",
+          "muscleGroups": ["upperBack", "lats", "biceps", "forearms"],
+          "measurementType": "reps",
+          "targetValue": 8,
+          "rewardAttribute": "STR",
+          "rewardAmount": 0.34
+        },
+        {
+          "name": "Elevação Y-T-W de bruços com pausa longa",
+          "muscleGroups": ["upperBack", "shoulders", "lats"],
+          "measurementType": "reps",
+          "targetValue": 8,
+          "rewardAttribute": "DEX",
+          "rewardAmount": 0.34
+        },
+        {
+          "name": "Hollow body rock controlado",
+          "muscleGroups": ["abs", "obliques"],
+          "measurementType": "reps",
+          "targetValue": 8,
+          "rewardAttribute": "DEX",
+          "rewardAmount": 0.3
+        },
+        {
+          "name": "Elevação unilateral de panturrilha com pausa (por lado)",
+          "muscleGroups": ["calves"],
+          "measurementType": "reps",
+          "targetValue": 12,
+          "rewardAttribute": "DEX",
+          "rewardAmount": 0.26
+        }
+      ]
+    }
+  ]
+}

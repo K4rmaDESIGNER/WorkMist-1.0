@@ -8,7 +8,7 @@ export interface MissionItem {
   id: string;
   title: string;
   description: string;
-  pinColor: PinColor;
+  pinColor: string;
   x: number;
   y: number;
   startAt?: string;

@@ -2,10 +2,28 @@ import type { AttributeKey, RankTier } from "./user";
 
 export type ExerciseMeasurementType = "reps" | "time";
 export type ExerciseRewardAttribute = Extract<AttributeKey, "STR" | "DEX">;
+export type BodyMuscle =
+  | "chest"
+  | "shoulders"
+  | "biceps"
+  | "forearms"
+  | "abs"
+  | "obliques"
+  | "quadriceps"
+  | "adductors"
+  | "calves"
+  | "triceps"
+  | "upperBack"
+  | "lats"
+  | "lowerBack"
+  | "glutes"
+  | "hamstrings";
 
 export interface SanctuaryExercise {
   id: string;
   name: string;
+  bodyPart?: string;
+  muscleGroups?: BodyMuscle[];
   measurementType: ExerciseMeasurementType;
   targetValue: number;
   timeUnit?: "seconds" | "minutes";

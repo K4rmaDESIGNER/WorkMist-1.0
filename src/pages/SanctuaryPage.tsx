@@ -1,10 +1,13 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import {
   createTwoYearCalisthenicsPlan,
   TWO_YEAR_PLAN_ID_PREFIX,
 } from "../data/twoYearCalisthenicsPlan";
+import { BODY_MUSCLE_LABELS } from "../data/bodyMuscles";
+import { BodyMuscleMap, BodyMuscleSelector } from "../components/BodyMuscleSelector";
 import { useUserStore } from "../store/useUserStore";
 import type {
+  BodyMuscle,
   ExerciseRewardAttribute,
   SanctuaryExercise,
   SanctuaryLevel,
@@ -13,6 +16,11 @@ import type { RankTier } from "../types/user";
 import { calculateRankFromAttributes, isRankAllowed } from "../systems/progression/ranks";
 import { isExerciseScheduledOn } from "../systems/sanctuary/schedule";
 import { formatDateKey, getEffectiveNow } from "../systems/time/clock";
+import {
+  createSanctuaryLevels,
+  downloadSanctuaryPlanTemplate,
+  importSanctuaryPlanJSON,
+} from "../storage/sanctuary/planJSON";
 
 interface SanctuaryPageProps {
   onBack: () => void;
@@ -23,6 +31,7 @@ const ATTRIBUTES: Array<{ key: ExerciseRewardAttribute; name: string }> = [
   { key: "STR", name: "Força física" },
   { key: "DEX", name: "Resistência" },
 ];
+const WEEKDAYS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
 function makeId(prefix: string): string {
   return `${prefix}-${globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`}`;
@@ -36,13 +45,20 @@ function formatTarget(exercise: SanctuaryExercise): string {
   return `${exercise.targetValue} ${unit}`;
 }
 
+function formatSchedule(exercise: SanctuaryExercise): string {
+  if (!exercise.daysOfWeek?.length) return "Todos os dias";
+  return exercise.daysOfWeek.map((day) => WEEKDAYS[day] ?? "?").join(" • ");
+}
+
 export const SanctuaryPage: React.FC<SanctuaryPageProps> = ({ onBack }) => {
   const sanctuary = useUserStore((state) => state.data.worldY.sanctuary);
   const attributes = useUserStore((state) => state.data.userStatus.attributes);
+  const bodyModel = useUserStore((state) => state.data.userStatus.bodyModel ?? null);
   const manualDateOverride = useUserStore((state) => state.data.manualDateOverride);
   const replaceSanctuary = useUserStore((state) => state.replaceSanctuary);
   const toggleSanctuaryExercise = useUserStore((state) => state.toggleSanctuaryExercise);
   const completeSanctuaryWorkout = useUserStore((state) => state.completeSanctuaryWorkout);
+  const planFileInputRef = useRef<HTMLInputElement | null>(null);
 
   const userRank = calculateRankFromAttributes(attributes).rank;
   const effectiveNow = getEffectiveNow(manualDateOverride);
@@ -57,12 +73,16 @@ export const SanctuaryPage: React.FC<SanctuaryPageProps> = ({ onBack }) => {
   const [exerciseFormOpen, setExerciseFormOpen] = useState(false);
   const [editingExerciseId, setEditingExerciseId] = useState<string | null>(null);
   const [exerciseName, setExerciseName] = useState("");
+  const [exerciseMuscles, setExerciseMuscles] = useState<BodyMuscle[]>([]);
+  const [expandedExerciseId, setExpandedExerciseId] = useState<string | null>(null);
+  const [activeExerciseId, setActiveExerciseId] = useState<string | null>(null);
   const [measurementType, setMeasurementType] = useState<"reps" | "time">("reps");
   const [targetValue, setTargetValue] = useState("10");
   const [timeUnit, setTimeUnit] = useState<"seconds" | "minutes">("seconds");
   const [exerciseRewardAttribute, setExerciseRewardAttribute] = useState<ExerciseRewardAttribute>("STR");
   const [exerciseRewardAmount, setExerciseRewardAmount] = useState("0.05");
   const [formError, setFormError] = useState<string | null>(null);
+  const [planImportError, setPlanImportError] = useState<string | null>(null);
 
   const sortedLevels = useMemo(
     () => [...sanctuary.levels].sort((a, b) => a.levelNumber - b.levelNumber),
@@ -159,6 +179,7 @@ export const SanctuaryPage: React.FC<SanctuaryPageProps> = ({ onBack }) => {
     if (!selectedLevel) return;
     setEditingExerciseId(null);
     setExerciseName("");
+    setExerciseMuscles([]);
     setMeasurementType("reps");
     setTargetValue("10");
     setTimeUnit("seconds");
@@ -171,6 +192,7 @@ export const SanctuaryPage: React.FC<SanctuaryPageProps> = ({ onBack }) => {
   const openEditExercise = (exercise: SanctuaryExercise) => {
     setEditingExerciseId(exercise.id);
     setExerciseName(exercise.name);
+    setExerciseMuscles(exercise.muscleGroups ?? []);
     setMeasurementType(exercise.measurementType);
     setTargetValue(String(exercise.targetValue));
     setTimeUnit(exercise.timeUnit ?? "seconds");
@@ -189,12 +211,16 @@ export const SanctuaryPage: React.FC<SanctuaryPageProps> = ({ onBack }) => {
     const validTarget = measurementType === "reps"
       ? Number.isInteger(target) && target >= 1
       : Number.isFinite(target) && target > 0;
-    if (!name || !validTarget ||
+    if (!bodyModel) {
+      setFormError("Selecione uma configuração corporal em Status antes de escolher os músculos.");
+      return;
+    }
+    if (!name || name.length > 120 || exerciseMuscles.length === 0 || !validTarget ||
       !Number.isFinite(reward) || reward < 0 || reward > 1) {
       setFormError(
         measurementType === "reps"
-          ? "Informe o nome, uma quantidade inteira de repetições e uma recompensa entre 0 e 1."
-          : "Informe o nome, uma duração maior que zero e uma recompensa entre 0 e 1."
+          ? "Informe o nome, pelo menos um músculo, uma quantidade inteira de repetições e uma recompensa entre 0 e 1."
+          : "Informe o nome, pelo menos um músculo, uma duração maior que zero e uma recompensa entre 0 e 1."
       );
       return;
     }
@@ -206,12 +232,15 @@ export const SanctuaryPage: React.FC<SanctuaryPageProps> = ({ onBack }) => {
     const exercise: SanctuaryExercise = {
       id: existing?.id ?? makeId("exercise"),
       name,
+      muscleGroups: [...exerciseMuscles],
+      ...(existing?.bodyPart ? { bodyPart: existing.bodyPart } : {}),
       measurementType,
       targetValue: target,
       timeUnit: measurementType === "time" ? timeUnit : undefined,
       rewardAttribute: exerciseRewardAttribute,
       rewardAmount: reward,
       completed: existing?.completed ?? false,
+      daysOfWeek: existing?.daysOfWeek,
     };
     const nextLevel: SanctuaryLevel = {
       ...selectedLevel,
@@ -230,6 +259,36 @@ export const SanctuaryPage: React.FC<SanctuaryPageProps> = ({ onBack }) => {
         ? { ...level, exercises: level.exercises.filter((exercise) => exercise.id !== exerciseId) }
         : level
     ));
+    if (expandedExerciseId === exerciseId) setExpandedExerciseId(null);
+    if (activeExerciseId === exerciseId) setActiveExerciseId(null);
+  };
+
+  const handleImportPlanFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    setPlanImportError(null);
+    try {
+      const plan = await importSanctuaryPlanJSON(file);
+      if (!window.confirm(
+        `Importar "${plan.name}" substituirá todas as listas e exercícios atuais do Santuário ` +
+        "e reiniciará o progresso diário. Atributos já ganhos serão mantidos. Continuar?"
+      )) return;
+
+      const levels = createSanctuaryLevels(plan);
+      replaceSanctuary({ levels });
+      setSelectedLevelId(levels[0].id);
+      setLevelFormOpen(false);
+      setExerciseFormOpen(false);
+      window.alert(`Plano "${plan.name}" importado com sucesso.`);
+    } catch (error) {
+      setPlanImportError(
+        error instanceof Error ? error.message : "Não foi possível importar o plano."
+      );
+    } finally {
+      input.value = "";
+    }
   };
 
   return (
@@ -258,6 +317,28 @@ export const SanctuaryPage: React.FC<SanctuaryPageProps> = ({ onBack }) => {
             <h3>Listas de treino</h3>
             <button type="button" onClick={openNewLevel}>+ Nível</button>
           </div>
+          <input
+            ref={planFileInputRef}
+            hidden
+            type="file"
+            accept=".json,application/json"
+            aria-label="Arquivo JSON do plano de treino"
+            onChange={handleImportPlanFile}
+          />
+          <div className="wm-sanctuary-import-actions">
+            <button type="button" onClick={() => planFileInputRef.current?.click()}>
+              Importar treino JSON
+            </button>
+            <button type="button" onClick={downloadSanctuaryPlanTemplate}>
+              Baixar modelo
+            </button>
+          </div>
+          <p className="wm-sanctuary-import-help">
+            O arquivo inclui níveis, ranks, exercícios, metas, agenda e atributos recebidos. Importar substitui as listas atuais.
+          </p>
+          {planImportError && (
+            <p className="wm-sanctuary-import-error" role="alert">{planImportError}</p>
+          )}
           {!hasTwoYearPlan ? (
             <button type="button" className="wm-plan-load-button" onClick={loadTwoYearPlan}>
               Adicionar trilha de 24 meses
@@ -276,11 +357,15 @@ export const SanctuaryPage: React.FC<SanctuaryPageProps> = ({ onBack }) => {
                   selectedLevel?.id === level.id ? "is-selected" : "",
                   !allowed ? "is-locked" : "",
                 ].join(" ")}
-                onClick={() => setSelectedLevelId(level.id)}
+                onClick={() => {
+                  setSelectedLevelId(level.id);
+                  setExpandedExerciseId(null);
+                  setActiveExerciseId(null);
+                }}
               >
                 <span>Nível {level.levelNumber}</span>
                 <strong>{level.name ?? `Rank ${level.requiredRank}`}</strong>
-                <small>Rank {level.requiredRank}{!allowed ? " • Bloqueado" : ""}</small>
+                <small>Rank {level.requiredRank} • {allowed ? "Desbloqueado" : "Bloqueado"}</small>
                 <small>{level.exercises.length} exercício(s)</small>
               </button>
             );
@@ -323,47 +408,133 @@ export const SanctuaryPage: React.FC<SanctuaryPageProps> = ({ onBack }) => {
               )}
 
               <div className="wm-exercise-list">
-                {todaysExercises.map((exercise) => (
-                  <article className={`wm-exercise-card${exercise.completed ? " is-complete" : ""}`} key={exercise.id}>
-                    <button
-                      type="button"
-                      className="wm-exercise-check"
-                      disabled={!canAccessLevel || isWorkoutCompletedToday}
-                      aria-pressed={exercise.completed}
-                      onClick={() => toggleSanctuaryExercise(
-                        selectedLevel.id,
-                        exercise.id,
-                        !exercise.completed
-                      )}
+                {todaysExercises.map((exercise) => {
+                  const expanded = expandedExerciseId === exercise.id;
+                  const inProgress = activeExerciseId === exercise.id && !exercise.completed;
+                  const muscleNames = exercise.muscleGroups?.length
+                    ? exercise.muscleGroups.map((muscle) => BODY_MUSCLE_LABELS[muscle]).join(", ")
+                    : exercise.bodyPart || "Grupo muscular não informado";
+
+                  return (
+                    <article
+                      className={[
+                        "wm-exercise-card",
+                        exercise.completed ? "is-complete" : "",
+                        expanded ? "is-expanded" : "",
+                        inProgress ? "is-in-progress" : "",
+                      ].filter(Boolean).join(" ")}
+                      key={exercise.id}
                     >
-                      {exercise.completed ? "✓" : ""}
-                    </button>
-                    <div className="wm-exercise-info">
-                      <h4>{exercise.name}</h4>
-                      <span>{formatTarget(exercise)}</span>
-                    </div>
-                    <span className="wm-exercise-reward">
-                      +{exercise.rewardAmount.toFixed(2)} {exercise.rewardAttribute}
-                    </span>
-                    <div className="wm-exercise-actions">
-                      <button
-                        type="button"
-                        disabled={!canAccessLevel || isWorkoutCompletedToday}
-                        onClick={() => openEditExercise(exercise)}
-                      >
-                        Editar
-                      </button>
-                      <button
-                        type="button"
-                        className="wm-sanctuary-danger"
-                        disabled={!canAccessLevel || isWorkoutCompletedToday}
-                        onClick={() => deleteExercise(exercise.id)}
-                      >
-                        Excluir
-                      </button>
-                    </div>
-                  </article>
-                ))}
+                      <div className="wm-exercise-card-top">
+                        <button
+                          type="button"
+                          className="wm-exercise-summary"
+                          aria-expanded={expanded}
+                          aria-controls={`exercise-details-${exercise.id}`}
+                          aria-label={`${expanded ? "Recolher" : inProgress ? "Continuar" : "Iniciar"} exercício ${exercise.name}`}
+                          onClick={() => {
+                            if (expanded) {
+                              setExpandedExerciseId(null);
+                              return;
+                            }
+                            setExpandedExerciseId(exercise.id);
+                            setActiveExerciseId(exercise.completed ? null : exercise.id);
+                          }}
+                        >
+                          <span className="wm-exercise-check" aria-hidden="true">
+                            {exercise.completed ? "✓" : inProgress ? "●" : "＋"}
+                          </span>
+                          <span className="wm-exercise-info">
+                            <span className="wm-exercise-title-row">
+                              <span className="wm-exercise-name">{exercise.name}</span>
+                              <span className="wm-exercise-bodypart">Músculos: {muscleNames}</span>
+                            </span>
+                            <span className="wm-exercise-details">
+                              <span><strong>Meta</strong>{formatTarget(exercise)}</span>
+                              <span><strong>Dias</strong>{formatSchedule(exercise)}</span>
+                              <span className="wm-exercise-reward">
+                                <strong>Ganho</strong>
+                                +{exercise.rewardAmount.toLocaleString("pt-BR", {
+                                  minimumFractionDigits: 2,
+                                  maximumFractionDigits: 2,
+                                })} {exercise.rewardAttribute} ({ATTRIBUTES.find(
+                                  (attribute) => attribute.key === exercise.rewardAttribute
+                                )?.name})
+                              </span>
+                              <span className={`wm-exercise-status${exercise.completed ? " is-complete" : inProgress ? " is-active" : ""}`}>
+                                {exercise.completed ? "Concluído" : inProgress ? "Em andamento" : "Toque para iniciar"}
+                              </span>
+                            </span>
+                          </span>
+                        </button>
+                        <div className="wm-exercise-actions">
+                          <button
+                            type="button"
+                            disabled={!canAccessLevel || isWorkoutCompletedToday}
+                            onClick={() => openEditExercise(exercise)}
+                          >
+                            Editar
+                          </button>
+                          <button
+                            type="button"
+                            className="wm-sanctuary-danger"
+                            disabled={!canAccessLevel || isWorkoutCompletedToday}
+                            onClick={() => deleteExercise(exercise.id)}
+                          >
+                            Excluir
+                          </button>
+                        </div>
+                      </div>
+                      {expanded && (
+                        <div className="wm-exercise-expanded" id={`exercise-details-${exercise.id}`}>
+                          <div className="wm-exercise-progress">
+                            <div>
+                              <span className="wm-eyebrow">SESSÃO DE TREINO</span>
+                              <strong>
+                                {exercise.completed
+                                  ? "Exercício concluído"
+                                  : inProgress
+                                    ? "Você está fazendo este exercício"
+                                    : "Detalhes do exercício"}
+                              </strong>
+                            </div>
+                            {!exercise.completed && (
+                              <button
+                                type="button"
+                                className="wm-exercise-complete"
+                                disabled={!canAccessLevel || isWorkoutCompletedToday}
+                                onClick={() => {
+                                  toggleSanctuaryExercise(selectedLevel.id, exercise.id, true);
+                                  setActiveExerciseId(null);
+                                }}
+                              >
+                                Concluir exercício
+                              </button>
+                            )}
+                          </div>
+                          <div className="wm-exercise-body-preview">
+                            <div className="wm-exercise-body-copy">
+                              <span className="wm-eyebrow">MÚSCULOS TRABALHADOS</span>
+                              <p>{muscleNames}</p>
+                              <small>As regiões em verde indicam os músculos ativados neste exercício.</small>
+                            </div>
+                            {exercise.muscleGroups?.length ? (
+                              <BodyMuscleMap
+                                profile={bodyModel ?? "masculine"}
+                                selectedMuscles={exercise.muscleGroups}
+                              />
+                            ) : (
+                              <div className="wm-exercise-legacy-map">
+                                <span>Mapa muscular indisponível</span>
+                                <small>Este exercício usa a descrição de grupo muscular do plano antigo.</small>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </article>
+                  );
+                })}
                 {selectedLevel.exercises.length > 0 && todaysExercises.length === 0 && (
                   <p className="wm-sanctuary-empty">Descanso programado para hoje. A recuperação também faz parte do progresso.</p>
                 )}
@@ -404,7 +575,7 @@ export const SanctuaryPage: React.FC<SanctuaryPageProps> = ({ onBack }) => {
           setExerciseFormOpen(false);
         }}>
           <form
-            className="wm-sanctuary-form"
+            className={`wm-sanctuary-form${exerciseFormOpen ? " has-body-selector" : ""}`}
             onSubmit={levelFormOpen ? saveLevel : saveExercise}
             onClick={(event) => event.stopPropagation()}
           >
@@ -427,8 +598,25 @@ export const SanctuaryPage: React.FC<SanctuaryPageProps> = ({ onBack }) => {
             ) : (
               <>
                 <label>Nome do exercício
-                  <input value={exerciseName} onChange={(event) => setExerciseName(event.target.value)} required autoFocus />
+                  <input
+                    value={exerciseName}
+                    onChange={(event) => setExerciseName(event.target.value)}
+                    maxLength={120}
+                    required
+                    autoFocus
+                  />
                 </label>
+                {bodyModel ? (
+                  <BodyMuscleSelector
+                    profile={bodyModel}
+                    selectedMuscles={exerciseMuscles}
+                    onChange={setExerciseMuscles}
+                  />
+                ) : (
+                  <p className="wm-body-model-notice">
+                    Configure o modelo corporal em Status para selecionar os músculos do exercício.
+                  </p>
+                )}
                 <label>Tipo de meta
                   <select value={measurementType} onChange={(event) => setMeasurementType(event.target.value as "reps" | "time")}>
                     <option value="reps">Repetições</option>

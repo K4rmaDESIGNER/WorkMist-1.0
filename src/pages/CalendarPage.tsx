@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { useUserStore } from "../store/useUserStore";
+import { ColorPalettePicker } from "../components/ColorPalettePicker";
 import type { WorkMistBackupData } from "../types/backup";
 import { getBrazilHolidays, type HolidayItem } from "../services/holidays";
 import { getEffectiveNow, formatDateKey } from "../systems/time/clock";
@@ -16,8 +17,6 @@ const PERIOD_RANGES: Record<TimePeriod, { start: number; end: number }> = {
   afternoon: { start: 12 * 60, end: 18 * 60 },
   evening: { start: 18 * 60, end: 24 * 60 },
 };
-
-const BLOCK_COLORS = ["#2563eb", "#7c3aed", "#db2777", "#ea580c", "#16a34a", "#0891b2"];
 
 function timeToMinutes(time: string): number {
   const [hours, minutes] = time.split(":").map(Number);
@@ -80,7 +79,7 @@ export const CalendarPage: React.FC<CalendarPageProps> = ({ onBack }) => {
   const [blockEnd, setBlockEnd] = useState("09:00");
   const [activePanel, setActivePanel] = useState<"event" | "block" | null>(null);
   const [editingBlockId, setEditingBlockId] = useState<string | null>(null);
-  const [blockColor, setBlockColor] = useState("#2563eb");
+  const [blockColor, setBlockColor] = useState("#3bd55d");
 
   const holidays = useMemo<HolidayItem[]>(() => {
     if (!data.holidaysMode) return [];
@@ -171,7 +170,7 @@ export const CalendarPage: React.FC<CalendarPageProps> = ({ onBack }) => {
     }
     setBlockTitle("");
     setEditingBlockId(null);
-    setBlockColor("#2563eb");
+    setBlockColor("#3bd55d");
     setActivePanel(null);
   };
 
@@ -413,7 +412,7 @@ export const CalendarPage: React.FC<CalendarPageProps> = ({ onBack }) => {
                           draggable
                           onDragStart={(event) => event.dataTransfer.setData("text/block-id", block.id)}
                           style={{
-                            borderLeftColor: block.color ?? "#2563eb",
+                            borderLeftColor: block.color ?? "#3bd55d",
                             height: `${Math.max(54, (timeToMinutes(block.endTime) - timeToMinutes(block.startTime)) * 0.9)}px`,
                           }}
                         >
@@ -428,7 +427,7 @@ export const CalendarPage: React.FC<CalendarPageProps> = ({ onBack }) => {
                               setBlockPeriod(block.period);
                               setBlockStart(block.startTime);
                               setBlockEnd(block.endTime);
-                              setBlockColor(block.color ?? "#2563eb");
+                              setBlockColor(block.color ?? "#3bd55d");
                               setActivePanel("block");
                             }}
                           >
@@ -514,19 +513,7 @@ export const CalendarPage: React.FC<CalendarPageProps> = ({ onBack }) => {
                       />
                     </label>
                   </div>
-                  <fieldset className="wm-color-picker">
-                    <legend>Cor do bloco</legend>
-                    {BLOCK_COLORS.map((color) => (
-                      <button
-                        key={color}
-                        type="button"
-                        className={blockColor === color ? "is-selected" : ""}
-                        style={{ background: color }}
-                        onClick={() => setBlockColor(color)}
-                        aria-label={`Usar cor ${color}`}
-                      />
-                    ))}
-                  </fieldset>
+                  <ColorPalettePicker legend="Cor do bloco" value={blockColor} onChange={setBlockColor} />
                   <div className="wm-editor-actions">
                     {editingBlockId && (
                       <button

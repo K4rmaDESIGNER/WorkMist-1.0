@@ -29,67 +29,31 @@ function formatMoney(value: number, currency: string): string {
   }
 }
 
-function evaluateExpression(source: string): number {
-  const expression = source.replace(/,/g, ".").replace(/\s/g, "");
-  if (!expression || !/^[\d.+\-*/()%]+$/.test(expression)) {
-    throw new Error("Expressão inválida.");
+type CalculatorOperator = "+" | "−" | "×" | "÷";
+
+function calculateBinary(
+  left: number,
+  right: number,
+  operator: CalculatorOperator
+): number {
+  if (operator === "÷" && right === 0) {
+    throw new Error("Não é possível dividir por zero.");
   }
-  let index = 0;
-
-  const parseExpression = (): number => {
-    let value = parseTerm();
-    while (expression[index] === "+" || expression[index] === "-") {
-      const operator = expression[index++];
-      const right = parseTerm();
-      value = operator === "+" ? value + right : value - right;
-    }
-    return value;
-  };
-
-  const parseTerm = (): number => {
-    let value = parseFactor();
-    while (expression[index] === "*" || expression[index] === "/") {
-      const operator = expression[index++];
-      const right = parseFactor();
-      if (operator === "/" && right === 0) throw new Error("Não é possível dividir por zero.");
-      value = operator === "*" ? value * right : value / right;
-    }
-    return value;
-  };
-
-  const parseFactor = (): number => {
-    if (expression[index] === "+") {
-      index++;
-      return parseFactor();
-    }
-    if (expression[index] === "-") {
-      index++;
-      return -parseFactor();
-    }
-    let value: number;
-    if (expression[index] === "(") {
-      index++;
-      value = parseExpression();
-      if (expression[index++] !== ")") throw new Error("Parênteses não correspondidos.");
-    } else {
-      const start = index;
-      while (index < expression.length && /[\d.]/.test(expression[index])) index++;
-      if (start === index) throw new Error("Expressão inválida.");
-      value = Number(expression.slice(start, index));
-      if (!Number.isFinite(value)) throw new Error("Número inválido.");
-    }
-    if (expression[index] === "%") {
-      index++;
-      value /= 100;
-    }
-    return value;
-  };
-
-  const result = parseExpression();
-  if (index !== expression.length || !Number.isFinite(result)) {
-    throw new Error("Expressão inválida.");
-  }
+  const result = operator === "+" ? left + right
+    : operator === "−" ? left - right
+      : operator === "×" ? left * right
+        : left / right;
+  if (!Number.isFinite(result)) throw new Error("O resultado está fora do intervalo.");
   return result;
+}
+
+function formatCalculatorNumber(value: number): string {
+  return new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 12 }).format(value);
+}
+
+function formatCalculatorDisplay(value: string): string {
+  const formatted = formatCalculatorNumber(Number(value));
+  return value.endsWith(".") ? `${formatted},` : formatted;
 }
 
 export const FinancePage: React.FC<FinancePageProps> = ({ onBack }) => {
@@ -108,8 +72,14 @@ export const FinancePage: React.FC<FinancePageProps> = ({ onBack }) => {
   const [amount, setAmount] = useState("1");
   const [fromCurrency, setFromCurrency] = useState("USD");
   const [toCurrency, setToCurrency] = useState("BRL");
-  const [calculatorExpression, setCalculatorExpression] = useState("");
-  const [calculatorResult, setCalculatorResult] = useState<string | null>(null);
+  const [activeFinanceView, setActiveFinanceView] = useState<"tools" | "accounts">("tools");
+  const [calculatorDisplay, setCalculatorDisplay] = useState("0");
+  const [calculatorLine, setCalculatorLine] = useState("");
+  const [calculatorStoredValue, setCalculatorStoredValue] = useState<number | null>(null);
+  const [calculatorOperator, setCalculatorOperator] = useState<CalculatorOperator | null>(null);
+  const [calculatorWaitingForOperand, setCalculatorWaitingForOperand] = useState(true);
+  const [lastCalculatorOperator, setLastCalculatorOperator] = useState<CalculatorOperator | null>(null);
+  const [lastCalculatorOperand, setLastCalculatorOperand] = useState<number | null>(null);
   const [calculatorError, setCalculatorError] = useState<string | null>(null);
 
   const [accountEditorOpen, setAccountEditorOpen] = useState(false);
@@ -282,20 +252,171 @@ export const FinancePage: React.FC<FinancePageProps> = ({ onBack }) => {
       0
     );
 
-  const calculate = () => {
-    try {
-      setCalculatorResult(String(evaluateExpression(calculatorExpression)));
-      setCalculatorError(null);
-    } catch (error) {
-      setCalculatorResult(null);
-      setCalculatorError(error instanceof Error ? error.message : "Cálculo inválido.");
+  const clearCalculator = () => {
+    setCalculatorDisplay("0");
+    setCalculatorLine("");
+    setCalculatorStoredValue(null);
+    setCalculatorOperator(null);
+    setCalculatorWaitingForOperand(true);
+    setLastCalculatorOperator(null);
+    setLastCalculatorOperand(null);
+    setCalculatorError(null);
+  };
+
+  const clearCalculatorEntry = () => {
+    setCalculatorDisplay("0");
+    setCalculatorWaitingForOperand(true);
+    setCalculatorError(null);
+  };
+
+  const addCalculatorDigit = (digit: string) => {
+    setCalculatorError(null);
+    setCalculatorDisplay((value) => {
+      if (calculatorWaitingForOperand || value === "0") return digit;
+      return value.length < 16 ? `${value}${digit}` : value;
+    });
+    setCalculatorWaitingForOperand(false);
+  };
+
+  const addCalculatorDecimal = () => {
+    setCalculatorError(null);
+    if (calculatorWaitingForOperand) {
+      setCalculatorDisplay("0.");
+      setCalculatorWaitingForOperand(false);
+    } else if (!calculatorDisplay.includes(".")) {
+      setCalculatorDisplay(`${calculatorDisplay}.`);
     }
   };
 
-  const addCalculatorKey = (key: string) => {
-    setCalculatorExpression((value) => value + key);
+  const enterCalculatorOperator = (operator: CalculatorOperator) => {
+    const currentValue = Number(calculatorDisplay);
+    let nextValue = currentValue;
+
+    try {
+      if (calculatorOperator && !calculatorWaitingForOperand && calculatorStoredValue !== null) {
+        nextValue = calculateBinary(calculatorStoredValue, currentValue, calculatorOperator);
+        setCalculatorDisplay(String(nextValue));
+      }
+      setCalculatorStoredValue(nextValue);
+      setCalculatorOperator(operator);
+      setCalculatorLine(`${formatCalculatorNumber(nextValue)} ${operator}`);
+      setCalculatorWaitingForOperand(true);
+      setLastCalculatorOperator(null);
+      setLastCalculatorOperand(null);
+      setCalculatorError(null);
+    } catch (error) {
+      setCalculatorError(error instanceof Error ? error.message : "Cálculo inválido.");
+      setCalculatorOperator(null);
+      setCalculatorStoredValue(null);
+      setCalculatorWaitingForOperand(true);
+    }
+  };
+
+  const calculate = () => {
+    try {
+      if (calculatorOperator && calculatorStoredValue !== null) {
+        const right = calculatorWaitingForOperand
+          ? calculatorStoredValue
+          : Number(calculatorDisplay);
+        const result = calculateBinary(calculatorStoredValue, right, calculatorOperator);
+        setCalculatorLine(
+          `${formatCalculatorNumber(calculatorStoredValue)} ${calculatorOperator} ${formatCalculatorNumber(right)} =`
+        );
+        setCalculatorDisplay(String(result));
+        setLastCalculatorOperator(calculatorOperator);
+        setLastCalculatorOperand(right);
+        setCalculatorOperator(null);
+        setCalculatorStoredValue(null);
+        setCalculatorWaitingForOperand(true);
+      } else if (lastCalculatorOperator && lastCalculatorOperand !== null) {
+        const left = Number(calculatorDisplay);
+        const result = calculateBinary(left, lastCalculatorOperand, lastCalculatorOperator);
+        setCalculatorLine(
+          `${formatCalculatorNumber(left)} ${lastCalculatorOperator} ${formatCalculatorNumber(lastCalculatorOperand)} =`
+        );
+        setCalculatorDisplay(String(result));
+        setCalculatorWaitingForOperand(true);
+      }
+      setCalculatorError(null);
+    } catch (error) {
+      setCalculatorError(error instanceof Error ? error.message : "Cálculo inválido.");
+      setCalculatorOperator(null);
+      setCalculatorStoredValue(null);
+      setCalculatorWaitingForOperand(true);
+    }
+  };
+
+  const calculatePercent = () => {
+    const currentValue = Number(calculatorDisplay);
+    const percentValue = calculatorStoredValue !== null && calculatorOperator
+      ? calculatorOperator === "+" || calculatorOperator === "−"
+        ? calculatorStoredValue * currentValue / 100
+        : currentValue / 100
+      : currentValue / 100;
+    setCalculatorDisplay(String(percentValue));
+    setCalculatorWaitingForOperand(false);
     setCalculatorError(null);
   };
+
+  const calculateUnary = (operation: "reciprocal" | "square" | "squareRoot") => {
+    const value = Number(calculatorDisplay);
+    let result: number;
+    if (operation === "reciprocal") {
+      if (value === 0) {
+        setCalculatorError("Não é possível dividir por zero.");
+        return;
+      }
+      result = 1 / value;
+    } else if (operation === "square") {
+      result = value * value;
+    } else {
+      if (value < 0) {
+        setCalculatorError("Não é possível calcular a raiz de um número negativo.");
+        return;
+      }
+      result = Math.sqrt(value);
+    }
+    if (!Number.isFinite(result)) {
+      setCalculatorError("O resultado está fora do intervalo.");
+      return;
+    }
+    setCalculatorLine(
+      operation === "reciprocal" ? `1/(${formatCalculatorNumber(value)}) =`
+        : operation === "square" ? `sqr(${formatCalculatorNumber(value)}) =`
+          : `√(${formatCalculatorNumber(value)}) =`
+    );
+    setCalculatorDisplay(String(result));
+    setCalculatorWaitingForOperand(calculatorOperator === null);
+    setCalculatorError(null);
+  };
+
+  const handleCalculatorKey = (event: KeyboardEvent) => {
+    if (activeFinanceView !== "tools") return;
+    const target = event.target;
+    if (target instanceof HTMLElement && target.closest("input, select, textarea, [contenteditable='true']")) return;
+
+    if (/^\d$/.test(event.key)) addCalculatorDigit(event.key);
+    else if (event.key === "." || event.key === ",") addCalculatorDecimal();
+    else if (event.key === "+") enterCalculatorOperator("+");
+    else if (event.key === "-") enterCalculatorOperator("−");
+    else if (event.key === "*") enterCalculatorOperator("×");
+    else if (event.key === "/") enterCalculatorOperator("÷");
+    else if (event.key === "%") calculatePercent();
+    else if (event.key === "Enter" || event.key === "=") calculate();
+    else if (event.key === "Backspace") {
+      if (calculatorWaitingForOperand) return;
+      setCalculatorDisplay((value) => value.length > 1 ? value.slice(0, -1) : "0");
+      setCalculatorWaitingForOperand(false);
+    } else if (event.key === "Escape") clearCalculator();
+    else return;
+
+    event.preventDefault();
+  };
+
+  useEffect(() => {
+    window.addEventListener("keydown", handleCalculatorKey);
+    return () => window.removeEventListener("keydown", handleCalculatorKey);
+  });
 
   return (
     <main className="wm-finance-page">
@@ -303,95 +424,139 @@ export const FinancePage: React.FC<FinancePageProps> = ({ onBack }) => {
         <button type="button" className="wm-small-back" onClick={onBack}>← Ferramentas</button>
         <div>
           <span className="wm-eyebrow">Mundo Acima da Névoa</span>
-          <h2>Calculadora Financeira</h2>
+          <h2>{activeFinanceView === "tools" ? "Calculadora Financeira" : "Contas financeiras"}</h2>
         </div>
-        <button type="button" onClick={() => void refreshRates()} disabled={ratesLoading}>
-          {ratesLoading ? "Atualizando..." : "Atualizar câmbio"}
+        <button
+          type="button"
+          className="wm-finance-mode-toggle"
+          onClick={() => setActiveFinanceView((view) => view === "tools" ? "accounts" : "tools")}
+          aria-label={activeFinanceView === "tools" ? "Abrir contas" : "Abrir calculadora e conversor"}
+        >
+          {activeFinanceView === "tools" ? "▤ Contas" : "⌗ Calculadora e conversor"}
         </button>
       </header>
 
-      {ratesError && (
+      {activeFinanceView === "tools" && ratesError && (
         <div className="wm-finance-error" role="alert">
-          {ratesError} As contas e a calculadora continuam disponíveis; a conversão requer conexão.
+          {ratesError} A conversão requer conexão; as contas estão na outra tela.
         </div>
       )}
-      {rates && (
+      {activeFinanceView === "tools" && rates && (
         <p className="wm-rate-updated">
           Taxas baseadas em BRL • atualizadas {rates.updatedAt}
         </p>
       )}
 
-      <section className="wm-finance-overview">
-        <article className="wm-finance-panel">
-          <h3>Conversor de moedas</h3>
-          <div className="wm-converter-fields">
-            <label>Valor
-              <input
-                type="number"
-                min="0"
-                step="any"
-                value={amount}
-                onChange={(event) => setAmount(event.target.value)}
-              />
-            </label>
-            <label>De
-              <select value={fromCurrency} onChange={(event) => setFromCurrency(event.target.value)}>
-                {currencyCodes.map((code) => <option key={code}>{code}</option>)}
-              </select>
-            </label>
-            <button
-              type="button"
-              className="wm-swap-currencies"
-              onClick={() => {
-                setFromCurrency(toCurrency);
-                setToCurrency(fromCurrency);
-              }}
-              aria-label="Inverter moedas"
-            >
-              ⇄
-            </button>
-            <label>Para
-              <select value={toCurrency} onChange={(event) => setToCurrency(event.target.value)}>
-                {currencyCodes.map((code) => <option key={code}>{code}</option>)}
-              </select>
-            </label>
+      {activeFinanceView === "tools" && (
+        <section className="wm-finance-tools" aria-label="Calculadora e conversor de moedas">
+        <section className="wm-finance-converter">
+          <article className="wm-finance-panel">
+            <div className="wm-finance-tool-heading">
+              <h3>Conversor de moedas</h3>
+              <button type="button" onClick={() => void refreshRates()} disabled={ratesLoading}>
+                {ratesLoading ? "Atualizando..." : "Atualizar câmbio"}
+              </button>
+            </div>
+            <div className="wm-converter-fields">
+              <label>Valor
+                <input
+                  type="number"
+                  min="0"
+                  step="any"
+                  value={amount}
+                  onChange={(event) => setAmount(event.target.value)}
+                />
+              </label>
+              <label>De
+                <select value={fromCurrency} onChange={(event) => setFromCurrency(event.target.value)}>
+                  {currencyCodes.map((code) => <option key={code}>{code}</option>)}
+                </select>
+              </label>
+              <button
+                type="button"
+                className="wm-swap-currencies"
+                onClick={() => {
+                  setFromCurrency(toCurrency);
+                  setToCurrency(fromCurrency);
+                }}
+                aria-label="Inverter moedas"
+              >
+                ⇄
+              </button>
+              <label>Para
+                <select value={toCurrency} onChange={(event) => setToCurrency(event.target.value)}>
+                  {currencyCodes.map((code) => <option key={code}>{code}</option>)}
+                </select>
+              </label>
+            </div>
+            <output className="wm-conversion-result">
+              {converterResult === null
+                ? "Informe um valor e aguarde a cotação."
+                : formatMoney(converterResult, toCurrency)}
+            </output>
+          </article>
+        </section>
+        <section className="wm-calculator-window" aria-label="Calculadora padrão">
+          <div className="wm-calculator-toolbar">
+            <span aria-hidden="true">☰</span>
+            <strong>Padrão</strong>
+            <span className="wm-calculator-subtitle">Calculadora</span>
           </div>
-          <output className="wm-conversion-result">
-            {converterResult === null
-              ? "Informe um valor e aguarde a cotação."
-              : formatMoney(converterResult, toCurrency)}
-          </output>
-        </article>
-
-        <article className="wm-finance-panel wm-calculator">
-          <h3>Calculadora</h3>
-          <input
-            aria-label="Expressão"
-            value={calculatorExpression}
-            onChange={(event) => setCalculatorExpression(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") calculate();
-              if (event.key === "Escape") {
-                setCalculatorExpression("");
-                setCalculatorResult(null);
-              }
-            }}
-            placeholder="Ex.: (120 + 35) / 5"
-          />
-          <div className="wm-calculator-result">
-            {calculatorError ?? calculatorResult ?? " "}
+          <div className="wm-calculator-screen" aria-live="polite">
+            <div className="wm-calculator-line">{calculatorLine || " "}</div>
+            <output className="wm-calculator-display" aria-label="Visor da calculadora">
+              {calculatorError ?? formatCalculatorDisplay(calculatorDisplay)}
+            </output>
           </div>
           <div className="wm-calculator-keys">
-            {["7", "8", "9", "/", "4", "5", "6", "*", "1", "2", "3", "-", "(", "0", ")", "+", ".", "%"].map((key) => (
-              <button type="button" key={key} onClick={() => addCalculatorKey(key)}>{key}</button>
+            <button type="button" className="wm-calculator-function" onClick={calculatePercent}>%</button>
+            <button type="button" className="wm-calculator-function" onClick={clearCalculatorEntry}>CE</button>
+            <button type="button" className="wm-calculator-function" onClick={clearCalculator}>C</button>
+            <button
+              type="button"
+              className="wm-calculator-function"
+              aria-label="Apagar último dígito"
+              onClick={() => {
+                if (calculatorWaitingForOperand) return;
+                setCalculatorDisplay((value) => value.length > 1 ? value.slice(0, -1) : "0");
+              }}
+            >⌫</button>
+            <button type="button" className="wm-calculator-function" onClick={() => calculateUnary("reciprocal")}>¹/x</button>
+            <button type="button" className="wm-calculator-function" onClick={() => calculateUnary("square")}>x²</button>
+            <button type="button" className="wm-calculator-function" onClick={() => calculateUnary("squareRoot")}>√x</button>
+            <button type="button" className="wm-calculator-operator" onClick={() => enterCalculatorOperator("÷")}>÷</button>
+            {["7", "8", "9"].map((digit) => (
+              <button type="button" className="wm-calculator-digit" key={digit} onClick={() => addCalculatorDigit(digit)}>{digit}</button>
             ))}
-            <button type="button" onClick={() => setCalculatorExpression("")}>C</button>
-            <button type="button" onClick={() => setCalculatorExpression((value) => value.slice(0, -1))}>⌫</button>
-            <button type="button" className="wm-calculate-button" onClick={calculate}>=</button>
+            <button type="button" className="wm-calculator-operator" onClick={() => enterCalculatorOperator("×")}>×</button>
+            {["4", "5", "6"].map((digit) => (
+              <button type="button" className="wm-calculator-digit" key={digit} onClick={() => addCalculatorDigit(digit)}>{digit}</button>
+            ))}
+            <button type="button" className="wm-calculator-operator" onClick={() => enterCalculatorOperator("−")}>−</button>
+            {["1", "2", "3"].map((digit) => (
+              <button type="button" className="wm-calculator-digit" key={digit} onClick={() => addCalculatorDigit(digit)}>{digit}</button>
+            ))}
+            <button type="button" className="wm-calculator-operator" onClick={() => enterCalculatorOperator("+")}>+</button>
+            <button
+              type="button"
+              className="wm-calculator-digit"
+              onClick={() => {
+                const value = Number(calculatorDisplay);
+                if (value !== 0) setCalculatorDisplay(String(-value));
+                setCalculatorWaitingForOperand(false);
+                setCalculatorError(null);
+              }}
+            >+/−</button>
+            <button type="button" className="wm-calculator-digit" onClick={() => addCalculatorDigit("0")}>0</button>
+            <button type="button" className="wm-calculator-digit" onClick={addCalculatorDecimal}>,</button>
+            <button type="button" className="wm-calculator-equals" onClick={calculate}>=</button>
           </div>
-        </article>
-      </section>
+        </section>
+        </section>
+      )}
 
+      {activeFinanceView === "accounts" && (
+        <>
       <section className="wm-finance-summary">
         <div>
           <h3>Contas</h3>
@@ -405,11 +570,13 @@ export const FinancePage: React.FC<FinancePageProps> = ({ onBack }) => {
           {groupedTotals.map((total) => (
             <article key={total.currency}>
               <strong>Resumo em {total.currency}</strong>
-              <span>Ganhos: {formatMoney(total.income, total.currency)}</span>
-              <span>Despesas: {formatMoney(total.expense, total.currency)}</span>
-              <span>Média líquida por conta: {formatMoney(total.balance / total.accountCount, total.currency)}</span>
+              <span className="is-income">Ganhos: {formatMoney(total.income, total.currency)}</span>
+              <span className="is-expense">Despesas: {formatMoney(total.expense, total.currency)}</span>
+              <span className={total.balance < 0 ? "is-expense" : "is-income"}>
+                Média líquida por conta: {formatMoney(total.balance / total.accountCount, total.currency)}
+              </span>
               {rates && total.incomeInBrl !== null && total.expenseInBrl !== null && (
-                <small>
+                <small className={total.incomeInBrl - total.expenseInBrl < 0 ? "is-expense" : "is-income"}>
                   Saldo líquido convertido: {formatMoney(total.incomeInBrl - total.expenseInBrl, "BRL")}
                 </small>
               )}
@@ -488,10 +655,15 @@ export const FinancePage: React.FC<FinancePageProps> = ({ onBack }) => {
                 <h3>{account.name}</h3>
                 <p>{account.currency}</p>
               </div>
-              <strong>{formatMoney(balanceOf(account), account.currency)}</strong>
+              <strong className={balanceOf(account) < 0 ? "is-expense" : "is-income"}>
+                {formatMoney(balanceOf(account), account.currency)}
+              </strong>
             </header>
             <p className="wm-account-opening">
-              Saldo inicial: {formatMoney(account.initialBalance, account.currency)}
+              Saldo inicial:{" "}
+              <span className={account.initialBalance < 0 ? "is-expense" : "is-income"}>
+                {formatMoney(account.initialBalance, account.currency)}
+              </span>
               {rates && convert(balanceOf(account), account.currency, "BRL") !== null && (
                 <> • {formatMoney(convert(balanceOf(account), account.currency, "BRL") ?? 0, "BRL")}</>
               )}
@@ -523,6 +695,8 @@ export const FinancePage: React.FC<FinancePageProps> = ({ onBack }) => {
           </article>
         ))}
       </section>
+        </>
+      )}
     </main>
   );
 };
