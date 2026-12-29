@@ -55,6 +55,19 @@ export function validateBackupData(raw: unknown): raw is WorkMistBackupData {
     Array.isArray(mentalSpace.boards) &&
     finance !== null &&
     Array.isArray(finance.accounts) &&
+    (finance.calculations === undefined ||
+      (Array.isArray(finance.calculations) &&
+        finance.calculations.every((calculation) => {
+          if (!calculation || typeof calculation !== "object") return false;
+          const item = calculation as Record<string, unknown>;
+          return (
+            typeof item.id === "string" &&
+            typeof item.expression === "string" &&
+            typeof item.result === "number" &&
+            Number.isFinite(item.result) &&
+            typeof item.createdAt === "string"
+          );
+        }))) &&
     (finance.attributeProgress === undefined ||
       (typeof finance.attributeProgress === "number" &&
         Number.isFinite(finance.attributeProgress))) &&

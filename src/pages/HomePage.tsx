@@ -4,8 +4,10 @@ import {
   Brain,
   CalendarDays,
   Download,
+  Moon,
   RotateCcw,
   Shield,
+  Sun,
   Upload,
 } from "lucide-react";
 import { useNavigationStore } from "../store/useNavigationStore";
@@ -13,7 +15,12 @@ import { useUserStore } from "../store/useUserStore";
 import { exportWorkMistJSON } from "../storage/backup/exportJSON";
 import { importWorkMistJSON } from "../storage/backup/importJSON";
 
-export const HomePage: React.FC = () => {
+interface HomePageProps {
+  theme: "light" | "dark";
+  onToggleTheme: () => void;
+}
+
+export const HomePage: React.FC<HomePageProps> = ({ theme, onToggleTheme }) => {
   const navigateToWorld = useNavigationStore((s) => s.navigateToWorld);
   const data = useUserStore((s) => s.data);
   const replaceAllData = useUserStore((s) => s.replaceAllData);
@@ -45,9 +52,20 @@ export const HomePage: React.FC = () => {
           <span className="wm-live-indicator" />
           <span>PAINEL DE CONTROLE</span>
         </div>
-        <div className="wm-command-rank" aria-label="Sistema operacional">
-          <span className="wm-live-indicator" />
-          <span>OPERACIONAL</span>
+        <div className="wm-command-controls">
+          <div className="wm-command-rank" aria-label="Sistema operacional">
+            <span className="wm-live-indicator" />
+            <span>OPERACIONAL</span>
+          </div>
+          <button
+            type="button"
+            className="wm-theme-toggle"
+            onClick={onToggleTheme}
+            aria-label={theme === "light" ? "Ativar tema noturno" : "Ativar tema diurno"}
+          >
+            {theme === "light" ? <Moon size={16} aria-hidden="true" /> : <Sun size={16} aria-hidden="true" />}
+            {theme === "light" ? "Tema noturno" : "Tema diurno"}
+          </button>
         </div>
       </header>
 

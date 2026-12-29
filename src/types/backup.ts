@@ -62,6 +62,7 @@ export interface FinanceTransaction {
   amount: number;
   description: string;
   date: string;
+  paid?: boolean;
 }
 
 export interface FinanceAccount {
@@ -70,6 +71,13 @@ export interface FinanceAccount {
   currency: string;
   initialBalance: number;
   transactions: FinanceTransaction[];
+}
+
+export interface FinanceCalculation {
+  id: string;
+  expression: string;
+  result: number;
+  createdAt: string;
 }
 
 export interface WorkMistBackupData {
@@ -90,6 +98,7 @@ export interface WorkMistBackupData {
     };
     finance: {
       accounts: FinanceAccount[];
+      calculations?: FinanceCalculation[];
       attributeProgress?: number;
     };
   };

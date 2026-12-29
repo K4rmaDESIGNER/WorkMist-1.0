@@ -1,5 +1,11 @@
 # React + TypeScript + Vite
 
+## Instalar o WorkMist como app
+
+Use **Instalar app** no menu do navegador ou no ícone de instalação da barra de endereço. No Safari para iPhone/iPad, toque em **Compartilhar → Adicionar à Tela de Início**. O WorkMist abre em uma janela própria e pode carregar offline depois da primeira visita online.
+
+Uma PWA não fica sobreposta a outros aplicativos no celular. A instalação exige uma origem segura (HTTPS; `localhost` também é permitido).
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:

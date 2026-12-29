@@ -44,6 +44,7 @@ export function createInitialWorkMistData(): WorkMistBackupData {
       },
       finance: {
         accounts: [],
+        calculations: [],
         attributeProgress: 0,
       },
     },

@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { WorkMistBackupData } from "../types/backup";
+import type { FinanceCalculation, WorkMistBackupData } from "../types/backup";
 import type { AttributeKey, BodyModel } from "../types/user";
 import type { MissionItem, MissionStatus, MissionStringLink } from "../types/mission";
 import type { SanctuaryState } from "../types/exercise";
@@ -36,6 +36,9 @@ interface UserStoreState {
   replaceMentalBoards: (boards: WorkMistBackupData["worldX"]["mentalSpace"]["boards"]) => void;
   replaceActiveMentalBoard: (board: WorkMistBackupData["worldX"]["mentalSpace"]["boards"][number]) => void;
   replaceFinanceAccounts: (accounts: WorkMistBackupData["worldX"]["finance"]["accounts"]) => void;
+  addFinanceCalculation: (calculation: FinanceCalculation) => void;
+  removeFinanceCalculation: (id: string) => void;
+  clearFinanceCalculations: () => void;
   addMission: (mission: MissionItem) => void;
   updateMission: (mission: MissionItem) => void;
   resolveMission: (id: string, status: Exclude<MissionStatus, "active">) => void;
@@ -248,6 +251,53 @@ export const useUserStore = create<UserStoreState>((set, get) => ({
           ...current.worldX.finance,
           accounts,
           attributeProgress: nextProgress,
+        },
+      },
+    };
+    set({ data: persist(next) });
+  },
+
+  addFinanceCalculation: (calculation) => {
+    const current = get().data;
+    const next: WorkMistBackupData = {
+      ...current,
+      worldX: {
+        ...current.worldX,
+        finance: {
+          ...current.worldX.finance,
+          calculations: [...(current.worldX.finance.calculations ?? []), calculation],
+        },
+      },
+    };
+    set({ data: persist(next) });
+  },
+
+  removeFinanceCalculation: (id) => {
+    const current = get().data;
+    const next: WorkMistBackupData = {
+      ...current,
+      worldX: {
+        ...current.worldX,
+        finance: {
+          ...current.worldX.finance,
+          calculations: (current.worldX.finance.calculations ?? []).filter(
+            (calculation) => calculation.id !== id
+          ),
+        },
+      },
+    };
+    set({ data: persist(next) });
+  },
+
+  clearFinanceCalculations: () => {
+    const current = get().data;
+    const next: WorkMistBackupData = {
+      ...current,
+      worldX: {
+        ...current.worldX,
+        finance: {
+          ...current.worldX.finance,
+          calculations: [],
         },
       },
     };

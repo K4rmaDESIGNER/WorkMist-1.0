@@ -1289,9 +1289,146 @@ body {
 }
 
 .wm-account-list {
+  min-width: 0;
+  max-height: min(70vh, 720px);
+  overflow-y: auto;
+  border: 1px solid #e2ebe6;
+  border-radius: 18px;
+  background: #ffffff;
+  padding: 14px;
+}
+
+.wm-account-list h3 {
+  margin: 0 0 10px;
+}
+
+.wm-account-list nav {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 12px;
+  gap: 7px;
+}
+
+.wm-account-list nav button {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #e2ebe6;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #40574e;
+  cursor: pointer;
+  padding: 10px;
+  text-align: left;
+}
+
+.wm-account-list nav button:hover,
+.wm-account-list nav button.is-selected {
+  border-color: #1aa884;
+  background: #effaf5;
+}
+
+.wm-account-list nav button span,
+.wm-account-list nav button strong {
+  overflow-wrap: anywhere;
+}
+
+.wm-account-list nav button strong {
+  color: #168d6b;
+  font-size: 0.82rem;
+}
+
+.wm-account-list nav button strong.is-expense {
+  color: #c95e63;
+}
+
+.wm-finance-account-layout {
+  display: grid;
+  grid-template-columns: minmax(180px, 0.65fr) minmax(320px, 1.7fr) minmax(250px, 0.85fr);
+  align-items: start;
+  gap: 14px;
+}
+
+.wm-account-detail {
+  min-width: 0;
+}
+
+.wm-account-detail .wm-account-card {
+  min-width: 0;
+}
+
+.wm-calculation-history {
+  min-width: 0;
+  border: 1px solid #e2ebe6;
+  border-radius: 18px;
+  background: #ffffff;
+  padding: 15px;
+}
+
+.wm-calculation-history > header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.wm-calculation-history h3,
+.wm-calculation-history p {
+  margin: 0;
+}
+
+.wm-calculation-history header p,
+.wm-calculation-history li small {
+  color: #71817b;
+  font-size: 0.75rem;
+}
+
+.wm-calculation-history button {
+  flex: 0 0 auto;
+  border: 1px solid #d4eee3;
+  border-radius: 8px;
+  background: #effaf5;
+  color: #168d6b;
+  cursor: pointer;
+  padding: 6px 9px;
+}
+
+.wm-calculation-history ol {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wm-calculation-history li {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1px solid #edf2ef;
+  padding-top: 8px;
+}
+
+.wm-calculation-history li > div {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.wm-calculation-history li span {
+  color: #71817b;
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
+}
+
+.wm-calculation-history li strong {
+  color: #203c32;
+  overflow-wrap: anywhere;
+}
+
+.wm-calculation-history li button {
+  padding: 3px 8px;
 }
 
 .wm-account-card > header {
@@ -1341,7 +1478,7 @@ body {
 
 .wm-transaction-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto 60px 30px;
+  grid-template-columns: minmax(0, 1fr) auto auto 60px 30px;
   align-items: center;
   gap: 7px;
   border-top: 1px solid #25412b;
@@ -1371,6 +1508,16 @@ body {
   color: #aff2bd;
 }
 
+.wm-transaction-row.is-paid > div,
+.wm-transaction-row.is-paid > strong {
+  text-decoration: line-through;
+}
+
+.wm-transaction-row .wm-payment-toggle {
+  color: #92e3a4;
+  white-space: nowrap;
+}
+
 .wm-transaction-row button {
   padding: 5px;
   font-size: 0.75rem;
@@ -1380,6 +1527,16 @@ body {
   color: #8dbf98;
   padding: 30px 10px;
   text-align: center;
+}
+
+@media (max-width: 1100px) {
+  .wm-finance-account-layout {
+    grid-template-columns: minmax(170px, 0.65fr) minmax(0, 1.35fr);
+  }
+
+  .wm-calculation-history {
+    grid-column: 1 / -1;
+  }
 }
 
 @media (max-width: 850px) {
@@ -1401,6 +1558,18 @@ body {
 
   .wm-finance-tools {
     grid-template-columns: 1fr;
+  }
+
+  .wm-finance-account-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .wm-calculation-history {
+    grid-column: auto;
+  }
+
+  .wm-account-list {
+    max-height: 260px;
   }
 
   .wm-finance-form,
@@ -5367,21 +5536,21 @@ body::before {
   margin-top: 2px;
   border: 1px solid var(--hud-line);
   border-radius: 8px;
-  background: rgba(15, 47, 36, 0.9);
-  color: var(--hud-blue);
+  background: #f1f5f3;
+  color: #168d6b;
   font-size: 0.85rem;
 }
 
 .wm-exercise-card.is-in-progress .wm-exercise-check {
   border-color: var(--hud-blue);
-  background: rgba(16, 66, 75, 0.45);
-  box-shadow: 0 0 12px rgba(66, 217, 238, 0.18);
+  background: #edf7f7;
+  box-shadow: 0 0 8px rgba(66, 217, 238, 0.12);
 }
 
 .wm-exercise-card.is-complete .wm-exercise-check {
   border-color: var(--wm-green);
-  background: rgba(28, 104, 67, 0.55);
-  color: var(--wm-green-bright);
+  background: #e7f7f0;
+  color: #168d6b;
 }
 
 .wm-exercise-info {
@@ -5409,12 +5578,16 @@ body::before {
   width: fit-content;
   max-width: 100%;
   padding: 3px 8px;
-  border-color: rgba(66, 217, 238, 0.22);
+  border-color: #d8ebe3;
   border-radius: 999px;
-  background: rgba(17, 54, 57, 0.42);
-  color: #a9eaf0;
+  background: #f1f8f5;
+  color: #458773;
   font-size: 0.67rem;
   text-align: left;
+}
+
+.wm-exercise-title-row .wm-exercise-bodypart {
+  color: #458773;
 }
 
 .wm-exercise-details {
@@ -5424,36 +5597,39 @@ body::before {
 .wm-exercise-details > span {
   gap: 4px;
   padding: 3px 6px;
-  border-color: var(--hud-line-soft);
+  border-color: #e2ebe6;
   border-radius: 6px;
+  background: #f4f7f5;
+  color: #53655d;
   font-size: 0.67rem;
 }
 
 .wm-exercise-details > span strong {
+  color: #71817b;
   font-size: 0.6rem;
 }
 
 .wm-exercise-details > span.wm-exercise-status {
-  border-color: rgba(66, 217, 238, 0.28);
-  background: rgba(17, 54, 57, 0.42);
-  color: var(--hud-blue);
+  border-color: #d8ebe3;
+  background: #f1f8f5;
+  color: #458773;
 }
 
 .wm-exercise-details > span.wm-exercise-status.is-active {
-  border-color: rgba(66, 217, 238, 0.55);
-  background: rgba(17, 86, 91, 0.34);
+  border-color: #bfe8e9;
+  background: #edf7f7;
 }
 
 .wm-exercise-details > span.wm-exercise-status.is-complete {
-  border-color: var(--hud-line);
-  background: rgba(25, 82, 50, 0.38);
-  color: var(--wm-green-bright);
+  border-color: #ccebdd;
+  background: #e7f7f0;
+  color: #168d6b;
 }
 
 .wm-exercise-reward,
 .wm-exercise-details > span.wm-exercise-reward,
 .wm-exercise-details > span.wm-exercise-reward strong {
-  color: var(--hud-blue);
+  color: #168d6b;
 }
 
 #root .wm-exercise-complete:hover:not(:disabled),
@@ -5526,12 +5702,12 @@ body::before {
   padding: 10px;
   border: 1px solid var(--hud-line-soft);
   border-radius: 9px;
-  background: rgba(5, 20, 16, 0.7);
+  background: #f4f7f5;
 }
 
 .wm-exercise-body-copy p {
   margin: 5px 0;
-  color: var(--hud-text);
+  color: #40574e;
   font-size: 0.8rem;
   font-weight: 650;
   line-height: 1.4;
@@ -5539,7 +5715,7 @@ body::before {
 
 .wm-exercise-body-copy small,
 .wm-exercise-legacy-map small {
-  color: var(--hud-muted);
+  color: #71817b;
   font-size: 0.68rem;
   line-height: 1.4;
 }
@@ -5550,8 +5726,8 @@ body::before {
 
 .wm-body-muscle-map .wm-body-figure {
   padding: 4px;
-  border-color: rgba(75, 220, 166, 0.15);
-  background: radial-gradient(ellipse at 50% 40%, rgba(19, 66, 49, 0.48), rgba(6, 20, 16, 0.55) 72%);
+  border-color: #e0ebe5;
+  background: radial-gradient(ellipse at 50% 40%, #ffffff, #f1f5f3 72%);
 }
 
 .wm-body-muscle-map .wm-body-figure h4 {
@@ -5564,15 +5740,15 @@ body::before {
 }
 
 .wm-body-muscle-map .wm-body-silhouette {
-  fill: #10251e;
-  stroke: #426d60;
+  fill: #e8eeeb;
+  stroke: #9aaca3;
 }
 
 .wm-body-muscle-map .wm-body-muscle-region {
   cursor: default;
-  fill: #183b30;
-  fill-opacity: 0.45;
-  stroke: rgba(124, 184, 159, 0.48);
+  fill: #cbd8d1;
+  fill-opacity: 0.72;
+  stroke: #93a99d;
   stroke-width: 1.1;
 }
 
@@ -6164,5 +6340,2029 @@ body::before {
   .wm-radar-data,
   .wm-vitality-track > span::after {
     animation: none;
+  }
+}
+
+:root {
+  color-scheme: light;
+  --wm-green: #1aa884;
+  --wm-green-bright: #43d7ad;
+  --wm-line: #dce9e4;
+  --wm-panel: #ffffff;
+  --wm-muted: #71817b;
+  --hud-night: #f3f7f5;
+  --hud-panel: #ffffff;
+  --hud-panel-soft: #f3f8f6;
+  --hud-line: #d8e7e1;
+  --hud-line-soft: #e7efec;
+  --hud-gold: #1aa884;
+  --hud-gold-bright: #087c62;
+  --hud-blue: #18a984;
+  --hud-text: #263b34;
+  --hud-muted: #72827c;
+  --hud-danger: #c95e63;
+  --hud-shadow: 0 12px 32px rgba(34, 72, 58, 0.08);
+}
+
+body {
+  color: #263b34;
+  background: #f3f7f5;
+  font-family: Inter, "Segoe UI", system-ui, sans-serif;
+}
+
+body::before {
+  display: none;
+}
+
+#root {
+  width: 100%;
+  max-width: none;
+  min-height: 100svh;
+  border: 0;
+  text-align: left;
+}
+
+#root button,
+#root input,
+#root select,
+#root textarea {
+  font: inherit;
+}
+
+#root button {
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+#root button:focus-visible,
+#root input:focus-visible,
+#root select:focus-visible,
+#root textarea:focus-visible {
+  outline: 3px solid rgba(26, 168, 132, 0.25);
+  outline-offset: 2px;
+}
+
+#root input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+#root textarea,
+#root select {
+  border: 1px solid #dce8e3;
+  border-radius: 10px;
+  background: #f8fbf9;
+  color: #263b34;
+}
+
+.wm-home,
+.wm-world-shell,
+.wm-calendar-page,
+.wm-mental-page,
+.wm-finance-page,
+.wm-mission-page,
+.wm-sanctuary-page,
+.wm-status-page {
+  color: #263b34;
+  background: #f3f7f5;
+}
+
+.wm-home {
+  min-height: 100svh;
+  align-items: stretch;
+  justify-content: flex-start;
+  padding: 0 clamp(18px, 5vw, 72px) 48px;
+}
+
+.wm-command-bar {
+  width: min(100%, 1320px);
+  min-height: 76px;
+  margin: 0 auto;
+  border-color: #e1ebe6;
+  color: #71817b;
+  font-size: 0.7rem;
+  letter-spacing: 0.07em;
+}
+
+.wm-brand-lockup {
+  color: #203c32;
+  letter-spacing: 0.1em;
+}
+
+.wm-brand-lockup > span:last-child > span {
+  color: #1aa884;
+}
+
+.wm-brand-mark {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 12px;
+  background: #e3f6ef;
+  color: #128365;
+  transform: none;
+}
+
+.wm-brand-mark > span {
+  transform: none;
+}
+
+.wm-command-context,
+.wm-command-rank {
+  color: #71817b;
+}
+
+.wm-live-indicator,
+.wm-ticker-mark {
+  background: #39c59b;
+  box-shadow: 0 0 0 4px rgba(57, 197, 155, 0.12);
+}
+
+.wm-dashboard {
+  width: min(100%, 1120px);
+  min-height: calc(100svh - 76px);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 0;
+  margin: 0 auto;
+  padding: clamp(32px, 7vh, 76px) 0 0;
+}
+
+.wm-home-console {
+  width: 100%;
+  padding: clamp(24px, 4vw, 48px);
+  border: 1px solid #e4ede8;
+  border-radius: 28px;
+  background: #ffffff;
+  box-shadow: 0 22px 60px rgba(34, 72, 58, 0.08);
+}
+
+.wm-home-intro {
+  padding: clamp(22px, 4vw, 38px);
+  border: 1px solid #e4f2ec;
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(67, 215, 173, 0.15), transparent 42%),
+    #f2faf6;
+}
+
+.wm-home-intro .wm-eyebrow,
+.wm-section-heading,
+.wm-footer-label {
+  color: #148568;
+}
+
+.wm-home-intro h1 {
+  margin: 10px 0 8px;
+  color: #203c32;
+  font-size: clamp(2rem, 4.5vw, 3.2rem);
+  font-weight: 750;
+  letter-spacing: -0.045em;
+}
+
+.wm-home-guide {
+  color: #71817b;
+}
+
+.wm-section-heading {
+  margin: 32px 0 14px;
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+}
+
+.wm-xyz-stack {
+  max-width: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+}
+
+.wm-xyz-btn {
+  min-height: 170px;
+  justify-content: flex-start;
+  gap: 14px;
+  padding: 22px;
+  border: 1px solid #e0ebe5;
+  border-radius: 18px;
+  background: #ffffff;
+  color: #263b34;
+  text-align: left;
+  box-shadow: 0 6px 18px rgba(34, 72, 58, 0.04);
+}
+
+.wm-xyz-btn:hover {
+  transform: translateY(-3px);
+  border-color: #a9dfca;
+  background: #fbfefc;
+  box-shadow: 0 14px 28px rgba(34, 128, 98, 0.1);
+}
+
+.wm-destination-icon {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 14px;
+  background: #e8f7f1;
+  color: #16896a;
+}
+
+.wm-destination-copy {
+  gap: 5px;
+}
+
+.wm-destination-copy small {
+  color: #789087;
+  font-size: 0.63rem;
+  letter-spacing: 0.07em;
+}
+
+.wm-destination-copy strong {
+  color: #203c32;
+  font-size: 1rem;
+}
+
+.wm-destination-copy > span {
+  color: #71817b;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.wm-destination-arrow {
+  margin-left: auto;
+  color: #54b999;
+}
+
+.wm-json-footer {
+  justify-content: flex-start;
+  gap: 9px;
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid #edf2ef;
+}
+
+.wm-footer-label {
+  align-self: center;
+  margin-right: auto;
+  font-size: 0.68rem;
+  font-weight: 750;
+  letter-spacing: 0.07em;
+}
+
+.wm-btn-secondary,
+.wm-small-back,
+.wm-calendar-actions button,
+.wm-month-nav button,
+.wm-week-nav button,
+.wm-calendar-editors button,
+.wm-finance-header > button:last-child,
+.wm-finance-tool-heading button,
+.wm-finance-summary > button,
+.wm-account-actions button,
+.wm-finance-form-actions button,
+.wm-transaction-row button,
+.wm-mission-create,
+.wm-mission-toolbar > button,
+.wm-mission-tabs button,
+.wm-level-list-header button,
+.wm-sanctuary-import-actions button,
+.wm-level-actions button,
+.wm-exercise-actions button,
+.wm-sanctuary-form-actions button {
+  border: 1px solid #dce8e3;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #40574e;
+}
+
+.wm-btn-secondary {
+  padding: 10px 14px;
+}
+
+.wm-btn-secondary:hover,
+.wm-small-back:hover,
+.wm-calendar-actions button:hover,
+.wm-month-nav button:hover,
+.wm-week-nav button:hover,
+.wm-calendar-editors button:hover {
+  border-color: #91d4ba;
+  background: #f0faf5;
+  color: #087c62;
+}
+
+.wm-world-shell {
+  min-height: 100svh;
+  padding: 84px clamp(18px, 5vw, 72px) 56px;
+}
+
+.wm-world-shell > h2 {
+  margin: 0;
+  color: #203c32;
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 750;
+  letter-spacing: -0.04em;
+}
+
+.wm-world-shell > h2::after {
+  display: block;
+  width: 52px;
+  height: 4px;
+  margin: 14px auto 0;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #1aa884, #73dfba);
+  content: "";
+}
+
+.wm-top-right-home {
+  position: absolute;
+  top: 24px;
+  right: clamp(18px, 5vw, 72px);
+  z-index: 60;
+  padding: 10px 15px;
+  border: 1px solid #dce8e3;
+  border-radius: 11px;
+  background: #ffffff;
+  color: #40574e;
+}
+
+.wm-top-right-home:hover {
+  border-color: #91d4ba;
+  background: #f0faf5;
+  color: #087c62;
+}
+
+.wm-tool-grid {
+  width: min(100%, 1020px);
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin: 46px auto 0;
+}
+
+.wm-tool-grid button,
+.wm-placeholder button {
+  min-height: 190px;
+  padding: 24px;
+  border: 1px solid #e0ebe5;
+  border-radius: 20px;
+  background: #ffffff;
+  color: #203c32;
+  box-shadow: 0 8px 24px rgba(34, 72, 58, 0.06);
+}
+
+.wm-tool-grid button::before {
+  color: #188a6b;
+}
+
+.wm-tool-grid button span {
+  color: #203c32;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.wm-tool-grid button:hover,
+.wm-placeholder button:hover {
+  transform: translateY(-3px);
+  border-color: #a9dfca;
+  background: #fafffc;
+  box-shadow: 0 14px 30px rgba(34, 128, 98, 0.1);
+}
+
+.wm-placeholder {
+  color: #71817b;
+}
+
+.wm-small-back,
+.wm-top-right-home,
+.wm-calendar-actions button,
+.wm-month-nav button,
+.wm-week-nav button,
+.wm-calendar-editors button,
+.wm-finance-header > button:last-child,
+.wm-finance-tool-heading button,
+.wm-finance-summary > button,
+.wm-account-actions button,
+.wm-finance-form-actions button,
+.wm-mission-create,
+.wm-mission-toolbar > button,
+.wm-mission-tabs button,
+.wm-level-list-header button,
+.wm-level-actions button,
+.wm-exercise-actions button,
+.wm-sanctuary-form-actions button,
+.wm-nap-form button {
+  padding: 9px 13px;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #40574e;
+}
+
+.wm-calendar-header,
+.wm-finance-header,
+.wm-mission-header,
+.wm-sanctuary-header,
+.wm-status-header,
+.wm-mental-header {
+  border-color: #e2ebe6;
+}
+
+.wm-calendar-header h2,
+.wm-finance-header h2,
+.wm-mission-header h2,
+.wm-sanctuary-header h2,
+.wm-status-header h2,
+.wm-mental-header h2 {
+  color: #203c32;
+  font-family: inherit;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  text-shadow: none;
+}
+
+.wm-eyebrow {
+  color: #198568;
+}
+
+.wm-calendar-config,
+.wm-finance-panel,
+.wm-finance-converter,
+.wm-finance-summary,
+.wm-finance-form,
+.wm-finance-totals article,
+.wm-account-card,
+.wm-mental-header,
+.wm-node-properties,
+.wm-level-list,
+.wm-workout-panel,
+.wm-sanctuary-guidance,
+.wm-phase-description,
+.wm-status-panel,
+.wm-radar-panel,
+.wm-vitality-panel,
+.wm-attribute-card,
+.wm-mission-form,
+.wm-mission-details,
+.wm-archive-card {
+  border: 1px solid #e1ebe6;
+  border-radius: 18px;
+  background: #ffffff;
+  color: #40574e;
+  box-shadow: 0 8px 24px rgba(34, 72, 58, 0.05);
+}
+
+.wm-calendar-config label,
+.wm-calendar-editors label,
+.wm-converter-fields label,
+.wm-finance-form label,
+.wm-mission-form label,
+.wm-sanctuary-form label,
+.wm-node-properties label {
+  color: #52675e;
+}
+
+.wm-calendar-config input,
+.wm-calendar-editors input,
+.wm-calendar-editors textarea,
+.wm-calendar-editors select,
+.wm-converter-fields input,
+.wm-converter-fields select,
+.wm-finance-form input,
+.wm-finance-form select,
+.wm-mission-form input,
+.wm-mission-form textarea,
+.wm-mission-form select,
+.wm-sanctuary-form input,
+.wm-sanctuary-form select,
+.wm-node-properties input,
+.wm-node-properties textarea {
+  border-color: #dce8e3;
+  border-radius: 10px;
+  background: #f8fbf9;
+  color: #263b34;
+}
+
+.wm-month-day {
+  border-color: #e6eeea;
+  background: #ffffff;
+  color: #40574e;
+}
+
+.wm-month-day:hover,
+.wm-month-day.is-outside {
+  background: #f5faf7;
+}
+
+.wm-month-day.is-outside {
+  color: #a2b3aa;
+}
+
+.wm-month-day.is-today {
+  box-shadow: inset 0 0 0 2px #37bc91;
+}
+
+.wm-weekdays span,
+.wm-day-count,
+.wm-day-item,
+.wm-event-card small,
+.wm-finance-totals small,
+.wm-account-card > header p,
+.wm-account-opening,
+.wm-transaction-row small,
+.wm-mission-details dt,
+.wm-level-card small,
+.wm-exercise-info span,
+.wm-exercise-body-copy small,
+.wm-mental-tools span,
+.wm-node-content {
+  color: #819189;
+}
+
+.wm-time-block,
+.wm-event-card,
+.wm-exercise-card,
+.wm-level-card,
+.wm-mission-note,
+.wm-nap-form,
+.wm-attribute-card {
+  border-color: #e0ebe5;
+  border-radius: 14px;
+  background: #f7faf8;
+  color: #40574e;
+}
+
+.wm-calendar-actions button.is-active,
+.wm-board-tabs button.is-active,
+.wm-mental-tools button.is-active,
+.wm-level-card.is-selected,
+.wm-mission-tabs button.is-active,
+.wm-mission-toolbar > button.is-active {
+  border-color: #8bd1b5;
+  background: #e7f7f0;
+  color: #087c62;
+}
+
+.wm-finance-summary h3,
+.wm-finance-panel h3,
+.wm-finance-form h3,
+.wm-account-card h3,
+.wm-workout-header h3,
+.wm-level-list-header h3,
+.wm-status-panel-heading h3,
+.wm-attribute-card > strong,
+.wm-mission-form h2,
+.wm-mission-details h2,
+.wm-sanctuary-form h2 {
+  color: #263b34;
+}
+
+.wm-finance-summary p,
+.wm-finance-panel p,
+.wm-finance-tool-heading,
+.wm-finance-error,
+.wm-empty-state,
+.wm-empty-board p,
+.wm-sanctuary-guidance p,
+.wm-status-panel p {
+  color: #71817b;
+}
+
+.wm-finance-header > button:last-child,
+.wm-finance-summary > button,
+.wm-account-actions button:first-child,
+.wm-finance-form-actions button:last-child,
+.wm-mission-create,
+.wm-mission-form-actions .wm-mission-complete,
+.wm-complete-workout,
+.wm-exercise-complete,
+.wm-sanctuary-form-actions button:last-child,
+.wm-nap-form button {
+  border-color: #1aa884;
+  background: linear-gradient(135deg, #42d4a9, #1bbd98);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.wm-finance-header > button:last-child:hover,
+.wm-finance-summary > button:hover,
+.wm-account-actions button:first-child:hover,
+.wm-finance-form-actions button:last-child:hover,
+.wm-mission-create:hover,
+.wm-complete-workout:hover,
+.wm-nap-form button:hover {
+  background: #159b79;
+  color: #ffffff;
+}
+
+.wm-finance-totals article,
+.wm-account-card {
+  border-radius: 18px;
+}
+
+.wm-account-card > header {
+  border-color: #edf2ef;
+}
+
+.wm-account-card > header > strong,
+.wm-finance-totals strong,
+.wm-transaction-row > strong {
+  color: #203c32;
+}
+
+.wm-finance-totals .is-income,
+.wm-account-card > header > strong.is-income,
+.wm-account-opening .is-income,
+.wm-transaction-row .is-income {
+  color: #168d6b;
+}
+
+.wm-finance-totals .is-expense,
+.wm-account-card > header > strong.is-expense,
+.wm-account-opening .is-expense,
+.wm-transaction-row .is-expense,
+.wm-finance-error {
+  color: #c95e63;
+}
+
+.wm-account-actions button.wm-danger,
+.wm-danger,
+.wm-mission-delete,
+.wm-sanctuary-danger,
+.wm-level-actions button.wm-sanctuary-danger,
+.wm-exercise-actions button.wm-sanctuary-danger,
+.wm-node-properties .wm-danger {
+  border-color: #f0d7d8 !important;
+  background: #fff6f6 !important;
+  color: #b94e54 !important;
+}
+
+.wm-account-actions button.wm-danger:hover,
+.wm-danger:hover,
+.wm-mission-delete:hover,
+.wm-sanctuary-danger:hover,
+.wm-level-actions button.wm-sanctuary-danger:hover,
+.wm-exercise-actions button.wm-sanctuary-danger:hover,
+.wm-node-properties .wm-danger:hover {
+  border-color: #e9aeb1 !important;
+  background: #ffeded !important;
+}
+
+.wm-transaction-list {
+  border-color: #edf2ef;
+}
+
+.wm-transaction-row {
+  border-color: #edf2ef;
+  color: #40574e;
+}
+
+.wm-transaction-row button {
+  padding: 7px 9px;
+  border-radius: 8px;
+}
+
+.wm-transaction-row .wm-payment-toggle {
+  border-color: #d4eee3;
+  background: #effaf5;
+  color: #168d6b;
+}
+
+.wm-transaction-row.is-paid > div,
+.wm-transaction-row.is-paid > strong {
+  color: #92a39a;
+}
+
+.wm-calculator-window {
+  border: 1px solid #deebe5;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 16px 38px rgba(34, 72, 58, 0.09);
+}
+
+.wm-calculator-toolbar,
+.wm-calculator-screen {
+  background: #f3f8f5;
+  color: #263b34;
+}
+
+.wm-calculator-display {
+  color: #203c32;
+}
+
+.wm-calculator-keys button {
+  border-color: #e2ebe6;
+  border-radius: 12px;
+  background: #f6faf8;
+  color: #40574e;
+}
+
+.wm-calculator-keys button:hover {
+  background: #e7f7f0;
+  color: #087c62;
+}
+
+.wm-calculator-keys button.wm-calculator-equals {
+  border-color: #1aa884;
+  background: #1bbd98;
+  color: #ffffff;
+}
+
+.wm-status-page {
+  width: min(1120px, calc(100% - 32px));
+  min-height: calc(100svh - 32px);
+  margin: 16px auto;
+  padding: clamp(18px, 3vw, 32px);
+  border: 1px solid #e1ebe6;
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow: 0 18px 48px rgba(34, 72, 58, 0.08);
+}
+
+.wm-status-page::before {
+  display: none;
+}
+
+.wm-status-header h2 {
+  color: #203c32;
+}
+
+.wm-status-header .wm-eyebrow,
+.wm-status-page .wm-eyebrow {
+  color: #198568;
+}
+
+.wm-status-rank-badge strong {
+  color: #087c62;
+  background: #e7f7f0;
+  box-shadow: none;
+}
+
+.wm-status-rank-badge strong::before,
+.wm-status-rank-badge strong::after,
+.wm-attribute-card::before {
+  display: none;
+}
+
+.wm-attribute-card {
+  border-radius: 16px;
+  background: #f7faf8;
+  box-shadow: none;
+}
+
+.wm-attribute-card > span {
+  color: #74857d;
+}
+
+.wm-attribute-card > strong {
+  color: #40574e;
+}
+
+.wm-attribute-card > output,
+.wm-radar-rank-value,
+.wm-next-rank strong {
+  color: #168d6b;
+  text-shadow: none;
+}
+
+.wm-status-panel {
+  border-radius: 18px;
+  background: #ffffff;
+}
+
+.wm-status-panel-heading {
+  border-color: #e8efeb;
+}
+
+.wm-average-badge {
+  border-color: #d7eee4;
+  background: #effaf5;
+  color: #168d6b;
+}
+
+.wm-radar-grid {
+  stroke: #e3ece7;
+}
+
+.wm-radar-axis {
+  stroke: #d8e5de;
+}
+
+.wm-radar-data {
+  fill: rgba(67, 215, 173, 0.24);
+  stroke: #19a984;
+  filter: none;
+}
+
+.wm-radar-label,
+.wm-radar-scale {
+  fill: #71817b;
+  color: #71817b;
+}
+
+.wm-radar-value {
+  fill: #168d6b;
+}
+
+.wm-vitality-track {
+  border-color: #e2ebe6;
+  background: #edf3f0;
+}
+
+.wm-vitality-track > .is-hp {
+  background: linear-gradient(90deg, #22b98e, #68dfb8);
+}
+
+.wm-vitality-track > .is-stamina {
+  background: linear-gradient(90deg, #36b9a2, #8ce2cf);
+}
+
+.wm-vitality-track > span::after {
+  display: none;
+}
+
+.wm-nap-form {
+  border-color: #e6efea;
+  background: #f7faf8;
+}
+
+.wm-nap-form h4 {
+  color: #263b34;
+}
+
+.wm-nap-form p,
+.wm-nap-form output {
+  color: #71817b;
+}
+
+.wm-mission-page,
+.wm-sanctuary-page,
+.wm-calendar-page,
+.wm-finance-page,
+.wm-mental-page {
+  width: min(1440px, 100%);
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: clamp(16px, 3vw, 38px);
+}
+
+.wm-finance-page,
+.wm-sanctuary-page,
+.wm-calendar-page,
+.wm-mission-page {
+  border: 0;
+}
+
+.wm-mission-board-scroll,
+.wm-board-canvas {
+  border-color: #dfeae5;
+  border-radius: 16px;
+  background-color: #ffffff;
+}
+
+.wm-board-canvas {
+  background-image: radial-gradient(#d5e5dd 1px, transparent 1px);
+}
+
+.wm-mental-node.is-note,
+.wm-mental-node.is-balloon {
+  border: 1px solid rgba(29, 103, 78, 0.15);
+  border-radius: 14px;
+  box-shadow: 0 8px 20px rgba(34, 72, 58, 0.1);
+}
+
+.wm-node-properties h3,
+.wm-node-properties .wm-property-label,
+.wm-node-properties .wm-text-format-tools > span {
+  color: #263b34;
+}
+
+.wm-connection-hint,
+.wm-empty-board,
+.wm-sanctuary-empty {
+  color: #71817b;
+}
+
+.wm-sanctuary-guidance strong,
+.wm-phase-description strong {
+  color: #168d6b;
+}
+
+.wm-level-card.is-locked {
+  opacity: 0.65;
+}
+
+.wm-exercise-card.is-complete {
+  border-color: #ccebdd;
+  background: #f0faf5;
+}
+
+.wm-exercise-check[aria-pressed="true"] {
+  border-color: #1aa884;
+  background: #1aa884;
+}
+
+.wm-level-lock,
+.wm-workout-completed,
+.wm-sanctuary-import-error,
+.wm-sanctuary-form-error,
+.wm-mission-form-error,
+.wm-finance-error {
+  border-color: #f0d7d8;
+  border-radius: 12px;
+  background: #fff6f6;
+  color: #b94e54;
+}
+
+.wm-mission-modal-backdrop,
+.wm-sanctuary-modal-backdrop {
+  background: rgba(31, 52, 44, 0.42);
+  backdrop-filter: blur(5px);
+}
+
+.wm-mission-form,
+.wm-mission-details,
+.wm-sanctuary-form {
+  border: 1px solid #e1ebe6;
+  border-radius: 22px;
+  background: #ffffff;
+  color: #40574e;
+  box-shadow: 0 24px 70px rgba(22, 56, 42, 0.18);
+}
+
+.wm-detail-status,
+.wm-detail-status.is-completed,
+.wm-detail-status.is-failed {
+  color: #168d6b;
+}
+
+.wm-mission-details dt {
+  color: #71817b;
+}
+
+.wm-mission-details dd {
+  color: #263b34;
+}
+
+.wm-finance-form-actions button,
+.wm-mission-form-actions button,
+.wm-sanctuary-form-actions button,
+.wm-calendar-action-bar button {
+  border-radius: 10px;
+}
+
+@media (max-width: 760px) {
+  .wm-home {
+    padding: 0 16px 28px;
+  }
+
+  .wm-command-bar {
+    min-height: 62px;
+    grid-template-columns: 1fr auto;
+  }
+
+  .wm-command-context {
+    display: none;
+  }
+
+  .wm-dashboard {
+    min-height: calc(100svh - 62px);
+    padding-top: 22px;
+  }
+
+  .wm-home-console {
+    padding: 16px;
+    border-radius: 22px;
+  }
+
+  .wm-xyz-stack {
+    grid-template-columns: 1fr;
+  }
+
+  .wm-xyz-btn {
+    min-height: 112px;
+    padding: 16px;
+  }
+
+  .wm-json-footer {
+    justify-content: stretch;
+  }
+
+  .wm-footer-label {
+    width: 100%;
+  }
+
+  .wm-btn-secondary {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .wm-world-shell {
+    padding: 78px 16px 32px;
+  }
+
+  .wm-top-right-home {
+    top: 16px;
+    right: 16px;
+  }
+
+  .wm-tool-grid {
+    grid-template-columns: 1fr;
+    margin-top: 28px;
+  }
+
+  .wm-tool-grid button {
+    min-height: 130px;
+  }
+
+  .wm-mission-page,
+  .wm-sanctuary-page,
+  .wm-calendar-page,
+  .wm-finance-page,
+  .wm-mental-page {
+    padding: 14px;
+  }
+
+  .wm-status-page {
+    width: calc(100% - 16px);
+    min-height: calc(100svh - 16px);
+    margin: 8px auto;
+    padding: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #root button {
+    transition: none;
+  }
+}
+
+#root .wm-dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+#root .wm-xyz-stack {
+  width: 100%;
+  max-width: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+}
+
+#root .wm-xyz-btn {
+  min-height: 170px;
+  justify-content: flex-start;
+  gap: 14px;
+  padding: 22px;
+  border: 1px solid #e0ebe5;
+  border-radius: 18px;
+  background: #ffffff;
+  color: #263b34;
+  font-family: inherit;
+  font-size: 1rem;
+  letter-spacing: normal;
+  text-transform: none;
+  box-shadow: 0 6px 18px rgba(34, 72, 58, 0.04);
+}
+
+#root .wm-xyz-btn:hover {
+  transform: translateY(-3px);
+  border-color: #a9dfca;
+  background: #fbfefc;
+  box-shadow: 0 14px 28px rgba(34, 128, 98, 0.1);
+}
+
+#root .wm-destination-icon {
+  width: 46px;
+  height: 46px;
+  flex-basis: 46px;
+  border: 0;
+  border-radius: 14px;
+  background: #e8f7f1;
+  color: #16896a;
+}
+
+#root .wm-destination-copy strong {
+  color: #203c32;
+}
+
+#root .wm-destination-copy > span {
+  color: #71817b;
+}
+
+#root .wm-json-footer {
+  gap: 9px;
+  margin-top: 30px;
+  padding-top: 20px;
+}
+
+#root .wm-btn-secondary {
+  padding: 10px 14px;
+  border: 1px solid #dce8e3;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #40574e;
+}
+
+#root .wm-btn-secondary:hover {
+  border-color: #91d4ba;
+  background: #f0faf5;
+  color: #087c62;
+}
+
+@media (max-width: 760px) {
+  #root .wm-xyz-stack {
+    grid-template-columns: 1fr;
+  }
+
+  #root .wm-xyz-btn {
+    min-height: 112px;
+    padding: 16px;
+  }
+}
+
+#root button {
+  border-color: #dce8e3;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #40574e;
+  box-shadow: none;
+}
+
+#root button:hover:not(:disabled) {
+  border-color: #91d4ba;
+  background: #f0faf5;
+  color: #087c62;
+  box-shadow: 0 5px 16px rgba(34, 128, 98, 0.08);
+}
+
+#root button:focus-visible,
+#root input:focus-visible,
+#root textarea:focus-visible,
+#root select:focus-visible {
+  outline: 3px solid rgba(26, 168, 132, 0.25);
+  outline-offset: 2px;
+}
+
+#root input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+#root textarea,
+#root select {
+  border-color: #dce8e3;
+  border-radius: 10px;
+  background-color: #f8fbf9;
+  color: #263b34;
+}
+
+#root .wm-xyz-btn {
+  background: #ffffff;
+}
+
+#root .wm-xyz-btn:hover:not(:disabled) {
+  background: #fbfefc;
+  color: #263b34;
+  box-shadow: 0 14px 28px rgba(34, 128, 98, 0.1);
+}
+
+#root .wm-tool-grid button,
+#root .wm-placeholder button {
+  background: #ffffff;
+  color: #203c32;
+  font-family: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+#root .wm-tool-grid button:hover:not(:disabled),
+#root .wm-placeholder button:hover:not(:disabled) {
+  background: #fafffc;
+  color: #203c32;
+  box-shadow: 0 14px 30px rgba(34, 128, 98, 0.1);
+}
+
+#root .wm-top-right-home {
+  background: #ffffff;
+  color: #40574e;
+  font-family: inherit;
+  letter-spacing: normal;
+}
+
+#root .wm-top-right-home:hover:not(:disabled) {
+  background: #f0faf5;
+  color: #087c62;
+}
+
+#root .wm-world-shell > h2 {
+  font-family: inherit;
+}
+
+#root .wm-finance-header > button:last-child,
+#root .wm-finance-summary > button,
+#root .wm-account-actions button:first-child,
+#root .wm-finance-form-actions button:last-child,
+#root .wm-mission-create,
+#root .wm-mission-form-actions .wm-mission-complete,
+#root .wm-complete-workout,
+#root .wm-exercise-complete,
+#root .wm-sanctuary-form-actions button:last-child,
+#root .wm-nap-form button {
+  border-color: #1aa884;
+  background: linear-gradient(135deg, #42d4a9, #1bbd98);
+  color: #ffffff;
+}
+
+#root .wm-finance-header > button:last-child:hover,
+#root .wm-finance-summary > button:hover,
+#root .wm-account-actions button:first-child:hover,
+#root .wm-finance-form-actions button:last-child:hover,
+#root .wm-mission-create:hover,
+#root .wm-complete-workout:hover,
+#root .wm-exercise-complete:hover,
+#root .wm-nap-form button:hover {
+  border-color: #159b79;
+  background: #159b79;
+  color: #ffffff;
+}
+
+#root h1,
+#root h2,
+#root h3,
+#root h4 {
+  font-family: inherit;
+}
+
+#root .wm-eyebrow {
+  font-family: inherit;
+  letter-spacing: 0.07em;
+}
+
+.wm-pwa-control {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 998;
+  display: grid;
+  justify-items: end;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.wm-pwa-control > *,
+.wm-pwa-help > * {
+  pointer-events: auto;
+}
+
+#root .wm-pwa-button {
+  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 17px;
+  border: 1px solid #148c6c;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #39c99b, #159a78);
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 700;
+  box-shadow: 0 8px 22px rgba(13, 118, 88, 0.25);
+}
+
+#root .wm-pwa-button:hover:not(:disabled) {
+  border-color: #087c62;
+  background: #087c62;
+  color: #ffffff;
+  box-shadow: 0 10px 24px rgba(13, 118, 88, 0.3);
+}
+
+.wm-pwa-help {
+  position: relative;
+  width: min(360px, calc(100vw - 32px));
+  padding: 22px;
+  border: 1px solid #dce9e3;
+  border-radius: 20px;
+  background: #ffffff;
+  color: #40574e;
+  box-shadow: 0 18px 48px rgba(22, 56, 42, 0.18);
+}
+
+#root .wm-pwa-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #e0ebe5;
+  border-radius: 50%;
+  background: #f7faf8;
+  color: #62756c;
+}
+
+.wm-pwa-help-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 14px;
+  border-radius: 13px;
+  background: #e7f7f0;
+  color: #16896a;
+}
+
+.wm-pwa-help h2 {
+  margin: 0 34px 10px 0;
+  color: #203c32;
+  font-size: 1.05rem;
+}
+
+.wm-pwa-help p {
+  margin-top: 9px;
+  color: #71817b;
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+
+.wm-pwa-help .wm-pwa-error {
+  color: #b94e54;
+}
+
+#root .wm-pwa-install {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 0 14px;
+  border: 1px solid #148c6c;
+  border-radius: 11px;
+  background: #1bbd98;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+@media (max-width: 760px) {
+  .wm-pwa-control {
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
+
+  #root .wm-pwa-button {
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: 0.82rem;
+  }
+}
+
+:root {
+  color-scheme: light;
+}
+
+#root input,
+#root select,
+#root textarea {
+  color-scheme: light;
+}
+
+.wm-command-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+#root .wm-theme-toggle {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 12px;
+  border: 1px solid #dce8e3;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #40574e;
+  cursor: pointer;
+  font-size: 0.78rem;
+  letter-spacing: normal;
+  white-space: nowrap;
+}
+
+#root .wm-theme-toggle:hover {
+  border-color: #91d4ba;
+  background: #f0faf5;
+  color: #087c62;
+}
+
+.wm-week-grid > article,
+.wm-calendar-editors form {
+  border: 1px solid #e1ebe6;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #40574e;
+  box-shadow: 0 8px 24px rgba(34, 72, 58, 0.05);
+}
+
+.wm-week-grid > article.is-today {
+  border-color: #37bc91;
+  box-shadow: inset 0 0 0 1px rgba(55, 188, 145, 0.18);
+}
+
+.wm-week-grid article > header {
+  border-color: #e2ebe6;
+}
+
+.wm-week-grid article > header button {
+  color: #40574e;
+}
+
+.wm-period h4 {
+  color: #71817b;
+}
+
+.wm-time-block,
+.wm-event-card {
+  border-color: #dce8e3;
+  background: #f4f8f6;
+  color: #40574e;
+}
+
+.wm-time-block span {
+  color: #168d6b;
+}
+
+.wm-time-block button,
+.wm-event-card button {
+  color: #168d6b;
+}
+
+.wm-event-card small {
+  color: #71817b;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --wm-green: #42d878;
+  --wm-green-bright: #a6f0b7;
+  --wm-green-dim: rgba(66, 216, 120, 0.16);
+  --wm-ink: #07110b;
+  --wm-panel: #111d14;
+  --wm-line: #2a5034;
+  --wm-muted: #9ab5a0;
+  --hud-night: #07110b;
+  --hud-panel: #111d14;
+  --hud-panel-soft: #17271b;
+  --hud-line: #39754a;
+  --hud-line-soft: #2b4c33;
+  --hud-gold: #62d77d;
+  --hud-gold-bright: #b1f2bd;
+  --hud-blue: #7de0a1;
+  --hud-text: #e2eee4;
+  --hud-muted: #9ab5a0;
+  --hud-danger: #fa8e9c;
+  --hud-shadow: 0 16px 42px rgba(0, 0, 0, 0.3);
+}
+
+:root[data-theme="dark"] body {
+  color: #e2eee4;
+  background:
+    radial-gradient(ellipse at 50% -18%, rgba(39, 103, 52, 0.28), transparent 58%),
+    #07110b;
+}
+
+:root[data-theme="dark"] body::before {
+  opacity: 0.2;
+}
+
+:root[data-theme="dark"] .wm-home,
+:root[data-theme="dark"] .wm-world-shell,
+:root[data-theme="dark"] .wm-calendar-page,
+:root[data-theme="dark"] .wm-mental-page,
+:root[data-theme="dark"] .wm-finance-page,
+:root[data-theme="dark"] .wm-mission-page,
+:root[data-theme="dark"] .wm-sanctuary-page,
+:root[data-theme="dark"] .wm-status-page {
+  color: #dcebe0;
+  background: #09140d;
+}
+
+:root[data-theme="dark"] .wm-home-console,
+:root[data-theme="dark"] .wm-home-intro,
+:root[data-theme="dark"] .wm-xyz-btn,
+:root[data-theme="dark"] .wm-level-list,
+:root[data-theme="dark"] .wm-workout-panel,
+:root[data-theme="dark"] .wm-calendar-config,
+:root[data-theme="dark"] .wm-week-grid > article,
+:root[data-theme="dark"] .wm-calendar-editors form,
+:root[data-theme="dark"] .wm-finance-panel,
+:root[data-theme="dark"] .wm-finance-form,
+:root[data-theme="dark"] .wm-finance-totals article,
+:root[data-theme="dark"] .wm-account-card,
+:root[data-theme="dark"] .wm-account-list,
+:root[data-theme="dark"] .wm-calculation-history,
+:root[data-theme="dark"] .wm-mental-header,
+:root[data-theme="dark"] .wm-node-properties,
+:root[data-theme="dark"] .wm-board-canvas,
+:root[data-theme="dark"] .wm-sanctuary-guidance,
+:root[data-theme="dark"] .wm-phase-description,
+:root[data-theme="dark"] .wm-status-panel,
+:root[data-theme="dark"] .wm-attribute-card,
+:root[data-theme="dark"] .wm-mission-form,
+:root[data-theme="dark"] .wm-mission-details,
+:root[data-theme="dark"] .wm-archive-card,
+:root[data-theme="dark"] .wm-nap-form,
+:root[data-theme="dark"] .wm-exercise-card {
+  border-color: #294333;
+  background: #111d14;
+  color: #dcebe0;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+:root[data-theme="dark"] .wm-home-intro {
+  background: linear-gradient(135deg, #14251a, #101c14);
+}
+
+:root[data-theme="dark"] .wm-status-page {
+  border-color: #294333;
+}
+
+:root[data-theme="dark"] .wm-level-card,
+:root[data-theme="dark"] .wm-time-block,
+:root[data-theme="dark"] .wm-event-card,
+:root[data-theme="dark"] .wm-month-day,
+:root[data-theme="dark"] .wm-exercise-details > span,
+:root[data-theme="dark"] .wm-exercise-body-preview,
+:root[data-theme="dark"] .wm-body-muscle-map .wm-body-figure,
+:root[data-theme="dark"] .wm-exercise-check {
+  border-color: #2b4c33;
+  background: #17271b;
+  color: #dcebe0;
+}
+
+:root[data-theme="dark"] .wm-week-grid > article.is-today,
+:root[data-theme="dark"] .wm-month-day.is-today {
+  border-color: #62d77d;
+  box-shadow: inset 0 0 0 1px rgba(98, 215, 125, 0.22);
+}
+
+:root[data-theme="dark"] .wm-calendar-header,
+:root[data-theme="dark"] .wm-finance-header,
+:root[data-theme="dark"] .wm-mission-header,
+:root[data-theme="dark"] .wm-sanctuary-header,
+:root[data-theme="dark"] .wm-status-header,
+:root[data-theme="dark"] .wm-mental-header,
+:root[data-theme="dark"] .wm-command-bar {
+  border-color: #294333;
+}
+
+:root[data-theme="dark"] .wm-brand-lockup,
+:root[data-theme="dark"] .wm-calendar-header h2,
+:root[data-theme="dark"] .wm-finance-header h2,
+:root[data-theme="dark"] .wm-mission-header h2,
+:root[data-theme="dark"] .wm-sanctuary-header h2,
+:root[data-theme="dark"] .wm-status-header h2,
+:root[data-theme="dark"] .wm-mental-header h2,
+:root[data-theme="dark"] .wm-status-page h2,
+:root[data-theme="dark"] .wm-workout-header h3,
+:root[data-theme="dark"] .wm-level-list-header h3,
+:root[data-theme="dark"] .wm-finance-summary h3,
+:root[data-theme="dark"] .wm-account-card h3,
+:root[data-theme="dark"] .wm-calculation-history h3,
+:root[data-theme="dark"] .wm-finance-totals strong,
+:root[data-theme="dark"] .wm-account-card > header > strong,
+:root[data-theme="dark"] .wm-transaction-row > strong,
+:root[data-theme="dark"] .wm-exercise-name,
+:root[data-theme="dark"] .wm-exercise-body-copy p,
+:root[data-theme="dark"] .wm-exercise-progress strong {
+  color: #e2eee4;
+}
+
+:root[data-theme="dark"] .wm-command-context,
+:root[data-theme="dark"] .wm-command-rank,
+:root[data-theme="dark"] .wm-home-guide,
+:root[data-theme="dark"] .wm-section-heading,
+:root[data-theme="dark"] .wm-footer-label,
+:root[data-theme="dark"] .wm-finance-summary p,
+:root[data-theme="dark"] .wm-finance-totals span,
+:root[data-theme="dark"] .wm-finance-totals small,
+:root[data-theme="dark"] .wm-account-card > header p,
+:root[data-theme="dark"] .wm-account-opening,
+:root[data-theme="dark"] .wm-transaction-row small,
+:root[data-theme="dark"] .wm-empty-state,
+:root[data-theme="dark"] .wm-level-card small,
+:root[data-theme="dark"] .wm-period h4,
+:root[data-theme="dark"] .wm-weekdays span,
+:root[data-theme="dark"] .wm-day-count,
+:root[data-theme="dark"] .wm-exercise-body-copy small,
+:root[data-theme="dark"] .wm-calculation-history header p,
+:root[data-theme="dark"] .wm-calculation-history li small {
+  color: #9ab5a0;
+}
+
+:root[data-theme="dark"] .wm-eyebrow,
+:root[data-theme="dark"] .wm-home-intro .wm-eyebrow,
+:root[data-theme="dark"] .wm-exercise-details > span strong,
+:root[data-theme="dark"] .wm-exercise-reward,
+:root[data-theme="dark"] .wm-exercise-details > span.wm-exercise-reward,
+:root[data-theme="dark"] .wm-exercise-details > span.wm-exercise-reward strong,
+:root[data-theme="dark"] .wm-week-grid article > header button,
+:root[data-theme="dark"] .wm-time-block span,
+:root[data-theme="dark"] .wm-time-block button,
+:root[data-theme="dark"] .wm-event-card button,
+:root[data-theme="dark"] .wm-exercise-title-row .wm-exercise-bodypart {
+  color: #8fe0a2;
+}
+
+:root[data-theme="dark"] #root input,
+:root[data-theme="dark"] #root select,
+:root[data-theme="dark"] #root textarea {
+  border-color: #31553a;
+  background: #0c1710;
+  color: #e2eee4;
+  color-scheme: dark;
+}
+
+:root[data-theme="dark"] .wm-month-day,
+:root[data-theme="dark"] .wm-day-item,
+:root[data-theme="dark"] .wm-event-card {
+  color: #dcebe0;
+}
+
+:root[data-theme="dark"] .wm-day-item,
+:root[data-theme="dark"] .wm-holiday.is-feriado,
+:root[data-theme="dark"] .wm-holiday.is-facultativo {
+  border-color: #31583a;
+  background: #1b3522;
+  color: #b8efc3;
+}
+
+:root[data-theme="dark"] .wm-time-block,
+:root[data-theme="dark"] .wm-event-card {
+  border-color: #31553a;
+  background: #17271b;
+}
+
+:root[data-theme="dark"] .wm-event-card small,
+:root[data-theme="dark"] .wm-time-block strong {
+  color: #dcebe0;
+}
+
+:root[data-theme="dark"] .wm-exercise-bodypart,
+:root[data-theme="dark"] .wm-exercise-details > span.wm-exercise-status {
+  border-color: #31583a;
+  background: #1b3522;
+  color: #b8efc3;
+}
+
+:root[data-theme="dark"] .wm-exercise-details > span.wm-exercise-status.is-active {
+  background: #1b3522;
+}
+
+:root[data-theme="dark"] .wm-exercise-details > span.wm-exercise-status.is-complete,
+:root[data-theme="dark"] .wm-exercise-card.is-complete {
+  border-color: #39754a;
+  background: #14291a;
+  color: #b8efc3;
+}
+
+:root[data-theme="dark"] .wm-body-muscle-map .wm-body-silhouette {
+  fill: #203629;
+  stroke: #76917e;
+}
+
+:root[data-theme="dark"] .wm-body-muscle-map .wm-body-muscle-region {
+  fill: #42624a;
+  stroke: #87aa8e;
+}
+
+:root[data-theme="dark"] .wm-body-muscle-map .wm-body-muscle-region.is-selected {
+  fill: #42d878;
+  stroke: #b1f2bd;
+}
+
+:root[data-theme="dark"] .wm-week-grid article > header,
+:root[data-theme="dark"] .wm-month-grid,
+:root[data-theme="dark"] .wm-month-day {
+  border-color: #294333;
+}
+
+:root[data-theme="dark"] .wm-btn-secondary,
+:root[data-theme="dark"] .wm-small-back,
+:root[data-theme="dark"] .wm-top-right-home,
+:root[data-theme="dark"] .wm-calendar-actions button,
+:root[data-theme="dark"] .wm-month-nav button,
+:root[data-theme="dark"] .wm-week-nav button,
+:root[data-theme="dark"] .wm-calendar-editors button,
+:root[data-theme="dark"] .wm-finance-header > button:last-child,
+:root[data-theme="dark"] .wm-finance-tool-heading button,
+:root[data-theme="dark"] .wm-account-actions button,
+:root[data-theme="dark"] .wm-finance-form-actions button,
+:root[data-theme="dark"] .wm-transaction-row button,
+:root[data-theme="dark"] .wm-mission-toolbar > button,
+:root[data-theme="dark"] .wm-mission-tabs button,
+:root[data-theme="dark"] .wm-level-list-header button,
+:root[data-theme="dark"] .wm-level-actions button,
+:root[data-theme="dark"] .wm-exercise-actions button,
+:root[data-theme="dark"] .wm-sanctuary-import-actions button,
+:root[data-theme="dark"] .wm-sanctuary-form-actions button,
+:root[data-theme="dark"] #root .wm-theme-toggle,
+:root[data-theme="dark"] .wm-calculation-history button {
+  border-color: #31553a;
+  background: #17271b;
+  color: #dcebe0;
+}
+
+:root[data-theme="dark"] .wm-account-list nav button {
+  border-color: #2b4c33;
+  background: #142319;
+  color: #dcebe0;
+}
+
+:root[data-theme="dark"] .wm-account-list nav button:hover,
+:root[data-theme="dark"] .wm-account-list nav button.is-selected,
+:root[data-theme="dark"] #root .wm-theme-toggle:hover {
+  border-color: #62d77d;
+  background: #1b3522;
+  color: #b8efc3;
+}
+
+:root[data-theme="dark"] .wm-account-list nav button strong,
+:root[data-theme="dark"] .wm-account-list nav button strong.is-expense,
+:root[data-theme="dark"] .wm-account-card > header > strong.is-income,
+:root[data-theme="dark"] .wm-account-opening .is-income,
+:root[data-theme="dark"] .wm-transaction-row .is-income {
+  color: #8fe0a2;
+}
+
+:root[data-theme="dark"] .wm-account-card > header > strong.is-expense,
+:root[data-theme="dark"] .wm-account-opening .is-expense,
+:root[data-theme="dark"] .wm-transaction-row .is-expense {
+  color: #f28a98;
+}
+
+:root[data-theme="dark"] #root .wm-calendar-actions button.is-active,
+:root[data-theme="dark"] #root .wm-account-actions button:first-child,
+:root[data-theme="dark"] #root .wm-finance-header > button:last-child,
+:root[data-theme="dark"] #root .wm-finance-summary > button,
+:root[data-theme="dark"] #root .wm-finance-form-actions button:last-child,
+:root[data-theme="dark"] #root .wm-mission-create,
+:root[data-theme="dark"] #root .wm-complete-workout,
+:root[data-theme="dark"] #root .wm-exercise-complete,
+:root[data-theme="dark"] #root .wm-nap-form button {
+  border-color: #31824a;
+  background: #1b6532;
+  color: #e2ffe9;
+}
+
+:root[data-theme="dark"] #root .wm-danger,
+:root[data-theme="dark"] #root .wm-sanctuary-danger,
+:root[data-theme="dark"] #root .wm-mission-delete,
+:root[data-theme="dark"] #root .wm-level-actions button.wm-sanctuary-danger,
+:root[data-theme="dark"] #root .wm-exercise-actions button.wm-sanctuary-danger {
+  border-color: #644047 !important;
+  background: #2b1d21 !important;
+  color: #f2a0aa !important;
+}
+
+:root[data-theme="dark"] .wm-calculator-window,
+:root[data-theme="dark"] .wm-status-page {
+  border-color: #294333;
+  background: #111d14;
+  color: #dcebe0;
+}
+
+:root[data-theme="dark"] .wm-calculator-toolbar,
+:root[data-theme="dark"] .wm-calculator-screen,
+:root[data-theme="dark"] .wm-calculator-keys button {
+  border-color: #294333;
+  background: #17271b;
+  color: #dcebe0;
+}
+
+:root[data-theme="dark"] .wm-calculator-display,
+:root[data-theme="dark"] .wm-status-header h2,
+:root[data-theme="dark"] .wm-status-panel-heading h3,
+:root[data-theme="dark"] .wm-attribute-card > strong,
+:root[data-theme="dark"] .wm-nap-form h4 {
+  color: #e2eee4;
+}
+
+:root[data-theme="dark"] .wm-calculator-keys button.wm-calculator-equals {
+  border-color: #31824a;
+  background: #1b6532;
+  color: #e2ffe9;
+}
+
+:root[data-theme="dark"] .wm-calculation-history li,
+:root[data-theme="dark"] .wm-transaction-row,
+:root[data-theme="dark"] .wm-account-card > header,
+:root[data-theme="dark"] .wm-status-panel-heading {
+  border-color: #294333;
+}
+
+:root[data-theme="dark"] .wm-calculation-history li strong {
+  color: #e2eee4;
+}
+
+:root[data-theme="dark"] .wm-status-rank-badge strong,
+:root[data-theme="dark"] .wm-average-badge {
+  border-color: #31583a;
+  background: #1b3522;
+  color: #a6f0b7;
+}
+
+:root[data-theme="dark"] .wm-radar-grid {
+  stroke: #2b4c33;
+}
+
+:root[data-theme="dark"] .wm-radar-axis {
+  stroke: #31553a;
+}
+
+:root[data-theme="dark"] .wm-radar-label,
+:root[data-theme="dark"] .wm-radar-scale,
+:root[data-theme="dark"] .wm-attribute-card > span {
+  fill: #9ab5a0;
+  color: #9ab5a0;
+}
+
+:root[data-theme="dark"] .wm-radar-value,
+:root[data-theme="dark"] .wm-attribute-card > output,
+:root[data-theme="dark"] .wm-radar-rank-value,
+:root[data-theme="dark"] .wm-next-rank strong {
+  fill: #8fe0a2;
+  color: #8fe0a2;
+}
+
+:root[data-theme="dark"] .wm-vitality-track {
+  border-color: #294333;
+  background: #17271b;
+}
+
+:root[data-theme="dark"] .wm-board-canvas {
+  background-color: #0c1710;
+}
+
+:root[data-theme="dark"] .wm-pwa-help {
+  border-color: #294333;
+  background: #111d14;
+  color: #dcebe0;
+}
+
+:root[data-theme="dark"] .wm-pwa-help h2 {
+  color: #e2eee4;
+}
+
+:root[data-theme="dark"] .wm-pwa-help p {
+  color: #9ab5a0;
+}
+
+:root[data-theme="dark"] #root .wm-home-console {
+  border-color: #294333;
+  background: #101b13;
+}
+
+:root[data-theme="dark"] #root .wm-home-intro {
+  border-color: #294333;
+  background: linear-gradient(135deg, #14251a, #101b13);
+}
+
+:root[data-theme="dark"] #root .wm-home-intro h1,
+:root[data-theme="dark"] #root .wm-world-shell > h2 {
+  color: #e2eee4;
+  text-shadow: none;
+}
+
+:root[data-theme="dark"] #root .wm-xyz-btn {
+  border-color: #294333;
+  background: #142319;
+  color: #e2eee4;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+:root[data-theme="dark"] #root .wm-xyz-btn:hover {
+  border-color: #62d77d;
+  background: #192c1e;
+}
+
+:root[data-theme="dark"] #root .wm-destination-icon {
+  background: #1b3522;
+  color: #8fe0a2;
+}
+
+:root[data-theme="dark"] #root .wm-destination-copy small,
+:root[data-theme="dark"] #root .wm-destination-copy > span {
+  color: #9ab5a0;
+}
+
+:root[data-theme="dark"] #root .wm-destination-copy strong,
+:root[data-theme="dark"] #root .wm-destination-arrow {
+  color: #dcebe0;
+}
+
+:root[data-theme="dark"] #root .wm-btn-secondary {
+  border-color: #31553a;
+  background: #17271b;
+  color: #dcebe0;
+}
+
+:root[data-theme="dark"] #root .wm-json-footer {
+  border-color: #294333;
+}
+
+:root[data-theme="dark"] #root .wm-month-day,
+:root[data-theme="dark"] #root .wm-week-grid > article,
+:root[data-theme="dark"] #root .wm-calendar-editors form,
+:root[data-theme="dark"] #root .wm-calendar-config {
+  border-color: #294333;
+  background: #111d14;
+  color: #dcebe0;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+:root[data-theme="dark"] #root .wm-month-day:hover,
+:root[data-theme="dark"] #root .wm-month-day.is-outside {
+  background: #17271b;
+  color: #9ab5a0;
+}
+
+:root[data-theme="dark"] #root .wm-week-grid article > header button,
+:root[data-theme="dark"] #root .wm-time-block strong {
+  color: #e2eee4;
+}
+
+:root[data-theme="dark"] #root .wm-small-back,
+:root[data-theme="dark"] #root .wm-calendar-actions button,
+:root[data-theme="dark"] #root .wm-month-nav button,
+:root[data-theme="dark"] #root .wm-week-nav button,
+:root[data-theme="dark"] #root .wm-calendar-editors button {
+  border-color: #31553a;
+  background: #17271b;
+  color: #dcebe0;
+}
+
+:root[data-theme="dark"] #root .wm-calendar-actions button.is-active {
+  border-color: #62d77d;
+  background: #1b3522;
+  color: #b8efc3;
+}
+
+:root[data-theme="dark"] #root .wm-tool-grid button,
+:root[data-theme="dark"] #root .wm-placeholder button {
+  border-color: #294333;
+  background: #142319;
+  color: #e2eee4;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+:root[data-theme="dark"] #root .wm-tool-grid button span {
+  color: #e2eee4;
+}
+
+:root[data-theme="dark"] #root .wm-tool-grid button:hover,
+:root[data-theme="dark"] #root .wm-placeholder button:hover {
+  border-color: #62d77d;
+  background: #192c1e;
+}
+
+:root[data-theme="dark"] #root .wm-finance-panel,
+:root[data-theme="dark"] #root .wm-finance-form,
+:root[data-theme="dark"] #root .wm-finance-totals article,
+:root[data-theme="dark"] #root .wm-account-card,
+:root[data-theme="dark"] #root .wm-account-list,
+:root[data-theme="dark"] #root .wm-calculation-history,
+:root[data-theme="dark"] #root .wm-level-list,
+:root[data-theme="dark"] #root .wm-workout-panel,
+:root[data-theme="dark"] #root .wm-status-panel,
+:root[data-theme="dark"] #root .wm-attribute-card,
+:root[data-theme="dark"] #root .wm-node-properties,
+:root[data-theme="dark"] #root .wm-mental-header,
+:root[data-theme="dark"] #root .wm-mission-form,
+:root[data-theme="dark"] #root .wm-mission-details,
+:root[data-theme="dark"] #root .wm-sanctuary-guidance,
+:root[data-theme="dark"] #root .wm-phase-description {
+  border-color: #294333;
+  background: #111d14;
+  color: #dcebe0;
+}
+
+@media (max-width: 760px) {
+  .wm-command-controls {
+    gap: 6px;
+  }
+
+  #root .wm-theme-toggle {
+    min-height: 34px;
+    padding-inline: 9px;
+    font-size: 0.7rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .wm-command-rank {
+    display: none;
   }
 }

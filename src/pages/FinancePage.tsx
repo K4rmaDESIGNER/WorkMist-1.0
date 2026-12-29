@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useUserStore } from "../store/useUserStore";
-import type { FinanceAccount, FinanceTransaction } from "../types/backup";
+import type { FinanceAccount, FinanceCalculation, FinanceTransaction } from "../types/backup";
 import {
   convertCurrency,
   fetchCurrencyRates,
@@ -12,6 +12,7 @@ interface FinancePageProps {
 }
 
 const COMMON_CURRENCIES = ["BRL", "USD", "EUR", "GBP", "JPY", "CAD", "AUD", "ARS", "CHF"];
+const EMPTY_FINANCE_CALCULATIONS: FinanceCalculation[] = [];
 
 function makeId(prefix: string): string {
   return `${prefix}-${globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`}`;
@@ -58,6 +59,9 @@ function formatCalculatorDisplay(value: string): string {
 
 export const FinancePage: React.FC<FinancePageProps> = ({ onBack }) => {
   const accounts = useUserStore((state) => state.data.worldX.finance.accounts);
+  const calculations = useUserStore(
+    (state) => state.data.worldX.finance.calculations ?? EMPTY_FINANCE_CALCULATIONS
+  );
   const financeProgress = useUserStore(
     (state) => state.data.worldX.finance.attributeProgress ?? 0
   );
@@ -65,6 +69,9 @@ export const FinancePage: React.FC<FinancePageProps> = ({ onBack }) => {
     (state) => state.data.userStatus.attributes.FIN
   );
   const replaceFinanceAccounts = useUserStore((state) => state.replaceFinanceAccounts);
+  const addFinanceCalculation = useUserStore((state) => state.addFinanceCalculation);
+  const removeFinanceCalculation = useUserStore((state) => state.removeFinanceCalculation);
+  const clearFinanceCalculations = useUserStore((state) => state.clearFinanceCalculations);
 
   const [rates, setRates] = useState<CurrencyRates | null>(null);
   const [ratesError, setRatesError] = useState<string | null>(null);
@@ -73,6 +80,9 @@ export const FinancePage: React.FC<FinancePageProps> = ({ onBack }) => {
   const [fromCurrency, setFromCurrency] = useState("USD");
   const [toCurrency, setToCurrency] = useState("BRL");
   const [activeFinanceView, setActiveFinanceView] = useState<"tools" | "accounts">("tools");
+  const [selectedAccountId, setSelectedAccountId] = useState<string | null>(
+    () => accounts[0]?.id ?? null
+  );
   const [calculatorDisplay, setCalculatorDisplay] = useState("0");
   const [calculatorLine, setCalculatorLine] = useState("");
   const [calculatorStoredValue, setCalculatorStoredValue] = useState<number | null>(null);
@@ -158,6 +168,9 @@ export const FinancePage: React.FC<FinancePageProps> = ({ onBack }) => {
     }));
   }, [accounts, convert]);
 
+  const selectedAccount =
+    accounts.find((account) => account.id === selectedAccountId) ?? accounts[0] ?? null;
+
   const openNewAccount = () => {
     setEditingAccountId(null);
     setAccountName("");
@@ -193,12 +206,17 @@ export const FinancePage: React.FC<FinancePageProps> = ({ onBack }) => {
         ? accounts.map((account) => account.id === existing.id ? nextAccount : account)
         : [...accounts, nextAccount]
     );
+    if (!existing) setSelectedAccountId(nextAccount.id);
     setAccountEditorOpen(false);
   };
 
   const removeAccount = (accountId: string) => {
     if (!window.confirm("Excluir esta conta e todas as suas movimentações?")) return;
-    replaceFinanceAccounts(accounts.filter((account) => account.id !== accountId));
+    const remainingAccounts = accounts.filter((account) => account.id !== accountId);
+    replaceFinanceAccounts(remainingAccounts);
+    if (selectedAccount?.id === accountId) {
+      setSelectedAccountId(remainingAccounts[0]?.id ?? null);
+    }
   };
 
   const openTransaction = (accountId: string, transaction?: FinanceTransaction) => {
@@ -215,12 +233,18 @@ export const FinancePage: React.FC<FinancePageProps> = ({ onBack }) => {
     const account = accounts.find((item) => item.id === transactionAccountId);
     const numericAmount = Number(transactionAmount.replace(",", "."));
     if (!account || !Number.isFinite(numericAmount) || numericAmount <= 0) return;
+    const existingTransaction = account.transactions.find(
+      (item) => item.id === editingTransactionId
+    );
     const transaction: FinanceTransaction = {
       id: editingTransactionId ?? makeId("transaction"),
       type: transactionType,
       amount: numericAmount,
       description: transactionDescription.trim() || "Movimentação",
       date: transactionDate,
+      paid: transactionType === "expense" && existingTransaction?.paid === true
+        ? true
+        : undefined,
     };
     const transactions = editingTransactionId
       ? account.transactions.map((item) => item.id === editingTransactionId ? transaction : item)
@@ -244,6 +268,23 @@ export const FinancePage: React.FC<FinancePageProps> = ({ onBack }) => {
     );
   };
 
+  const toggleTransactionPaid = (accountId: string, transactionId: string) => {
+    replaceFinanceAccounts(
+      accounts.map((account) =>
+        account.id === accountId
+          ? {
+              ...account,
+              transactions: account.transactions.map((transaction) =>
+                transaction.id === transactionId
+                  ? { ...transaction, paid: !transaction.paid }
+                  : transaction
+              ),
+            }
+          : account
+      )
+    );
+  };
+
   const balanceOf = (account: FinanceAccount) =>
     account.initialBalance +
     account.transactions.reduce(
@@ -251,6 +292,16 @@ export const FinancePage: React.FC<FinancePageProps> = ({ onBack }) => {
         sum + (transaction.type === "income" ? transaction.amount : -transaction.amount),
       0
     );
+
+  const saveCalculation = (expression: string, result: number) => {
+    const calculation: FinanceCalculation = {
+      id: makeId("calculation"),
+      expression,
+      result,
+      createdAt: new Date().toISOString(),
+    };
+    addFinanceCalculation(calculation);
+  };
 
   const clearCalculator = () => {
     setCalculatorDisplay("0");
@@ -319,10 +370,10 @@ export const FinancePage: React.FC<FinancePageProps> = ({ onBack }) => {
           ? calculatorStoredValue
           : Number(calculatorDisplay);
         const result = calculateBinary(calculatorStoredValue, right, calculatorOperator);
-        setCalculatorLine(
-          `${formatCalculatorNumber(calculatorStoredValue)} ${calculatorOperator} ${formatCalculatorNumber(right)} =`
-        );
+        const expression = `${formatCalculatorNumber(calculatorStoredValue)} ${calculatorOperator} ${formatCalculatorNumber(right)} =`;
+        setCalculatorLine(expression);
         setCalculatorDisplay(String(result));
+        saveCalculation(expression, result);
         setLastCalculatorOperator(calculatorOperator);
         setLastCalculatorOperand(right);
         setCalculatorOperator(null);
@@ -331,10 +382,10 @@ export const FinancePage: React.FC<FinancePageProps> = ({ onBack }) => {
       } else if (lastCalculatorOperator && lastCalculatorOperand !== null) {
         const left = Number(calculatorDisplay);
         const result = calculateBinary(left, lastCalculatorOperand, lastCalculatorOperator);
-        setCalculatorLine(
-          `${formatCalculatorNumber(left)} ${lastCalculatorOperator} ${formatCalculatorNumber(lastCalculatorOperand)} =`
-        );
+        const expression = `${formatCalculatorNumber(left)} ${lastCalculatorOperator} ${formatCalculatorNumber(lastCalculatorOperand)} =`;
+        setCalculatorLine(expression);
         setCalculatorDisplay(String(result));
+        saveCalculation(expression, result);
         setCalculatorWaitingForOperand(true);
       }
       setCalculatorError(null);
@@ -353,7 +404,13 @@ export const FinancePage: React.FC<FinancePageProps> = ({ onBack }) => {
         ? calculatorStoredValue * currentValue / 100
         : currentValue / 100
       : currentValue / 100;
+    const expression = calculatorStoredValue !== null &&
+      (calculatorOperator === "+" || calculatorOperator === "−")
+      ? `${formatCalculatorNumber(currentValue)}% de ${formatCalculatorNumber(calculatorStoredValue)} =`
+      : `${formatCalculatorNumber(currentValue)} % =`;
+    setCalculatorLine(expression);
     setCalculatorDisplay(String(percentValue));
+    saveCalculation(expression, percentValue);
     setCalculatorWaitingForOperand(false);
     setCalculatorError(null);
   };
@@ -380,12 +437,13 @@ export const FinancePage: React.FC<FinancePageProps> = ({ onBack }) => {
       setCalculatorError("O resultado está fora do intervalo.");
       return;
     }
-    setCalculatorLine(
+    const expression =
       operation === "reciprocal" ? `1/(${formatCalculatorNumber(value)}) =`
         : operation === "square" ? `sqr(${formatCalculatorNumber(value)}) =`
-          : `√(${formatCalculatorNumber(value)}) =`
-    );
+          : `√(${formatCalculatorNumber(value)}) =`;
+    setCalculatorLine(expression);
     setCalculatorDisplay(String(result));
+    saveCalculation(expression, result);
     setCalculatorWaitingForOperand(calculatorOperator === null);
     setCalculatorError(null);
   };
@@ -644,56 +702,136 @@ export const FinancePage: React.FC<FinancePageProps> = ({ onBack }) => {
         </form>
       )}
 
-      <section className="wm-account-list">
-        {accounts.length === 0 && (
-          <p className="wm-empty-state">Nenhuma conta cadastrada. Crie uma conta para começar a acompanhar seu saldo.</p>
-        )}
-        {accounts.map((account) => (
-          <article className="wm-account-card" key={account.id}>
-            <header>
-              <div>
-                <h3>{account.name}</h3>
-                <p>{account.currency}</p>
-              </div>
-              <strong className={balanceOf(account) < 0 ? "is-expense" : "is-income"}>
-                {formatMoney(balanceOf(account), account.currency)}
-              </strong>
-            </header>
-            <p className="wm-account-opening">
-              Saldo inicial:{" "}
-              <span className={account.initialBalance < 0 ? "is-expense" : "is-income"}>
-                {formatMoney(account.initialBalance, account.currency)}
-              </span>
-              {rates && convert(balanceOf(account), account.currency, "BRL") !== null && (
-                <> • {formatMoney(convert(balanceOf(account), account.currency, "BRL") ?? 0, "BRL")}</>
-              )}
-            </p>
-            <div className="wm-account-actions">
-              <button type="button" onClick={() => openTransaction(account.id)}>+ Movimentação</button>
-              <button type="button" onClick={() => openEditAccount(account)}>Editar</button>
-              <button type="button" className="wm-danger" onClick={() => removeAccount(account.id)}>Excluir</button>
-            </div>
-            <div className="wm-transaction-list">
-              {account.transactions
-                .slice()
-                .sort((a, b) => b.date.localeCompare(a.date))
-                .map((transaction) => (
-                  <div className="wm-transaction-row" key={transaction.id}>
-                    <div>
-                      <strong>{transaction.description}</strong>
-                      <small>{transaction.date} • {transaction.type === "income" ? "Ganho" : "Despesa"}</small>
-                    </div>
-                    <strong className={transaction.type === "income" ? "is-income" : "is-expense"}>
-                      {transaction.type === "income" ? "+" : "−"}
-                      {formatMoney(transaction.amount, account.currency)}
-                    </strong>
-                    <button type="button" onClick={() => openTransaction(account.id, transaction)}>Editar</button>
-                    <button type="button" onClick={() => removeTransaction(account.id, transaction.id)}>×</button>
+      <section className="wm-finance-account-layout">
+        <section className="wm-account-list" aria-label="Lista de contas">
+          <h3>Minhas contas</h3>
+          {accounts.length === 0 ? (
+            <p className="wm-empty-state">Crie uma conta para começar.</p>
+          ) : (
+            <nav aria-label="Selecionar conta">
+              {accounts.map((account) => (
+                <button
+                  type="button"
+                  key={account.id}
+                  className={account.id === selectedAccount?.id ? "is-selected" : ""}
+                  aria-pressed={account.id === selectedAccount?.id}
+                  onClick={() => setSelectedAccountId(account.id)}
+                >
+                  <span>{account.name}</span>
+                  <strong className={balanceOf(account) < 0 ? "is-expense" : "is-income"}>
+                    {formatMoney(balanceOf(account), account.currency)}
+                  </strong>
+                </button>
+              ))}
+            </nav>
+          )}
+        </section>
+        <section className="wm-account-detail" aria-label="Detalhes da conta selecionada">
+          {selectedAccount ? (
+            <>
+              <article className="wm-account-card">
+                <header>
+                  <div>
+                    <h3>{selectedAccount.name}</h3>
+                    <p>{selectedAccount.currency}</p>
                   </div>
-                ))}
+                  <strong className={balanceOf(selectedAccount) < 0 ? "is-expense" : "is-income"}>
+                    {formatMoney(balanceOf(selectedAccount), selectedAccount.currency)}
+                  </strong>
+                </header>
+                <p className="wm-account-opening">
+                  Saldo inicial:{" "}
+                  <span className={selectedAccount.initialBalance < 0 ? "is-expense" : "is-income"}>
+                    {formatMoney(selectedAccount.initialBalance, selectedAccount.currency)}
+                  </span>
+                  {rates && convert(balanceOf(selectedAccount), selectedAccount.currency, "BRL") !== null && (
+                    <> • {formatMoney(convert(balanceOf(selectedAccount), selectedAccount.currency, "BRL") ?? 0, "BRL")}</>
+                  )}
+                </p>
+                <div className="wm-account-actions">
+                  <button type="button" onClick={() => openTransaction(selectedAccount.id)}>+ Movimentação</button>
+                  <button type="button" onClick={() => openEditAccount(selectedAccount)}>Editar</button>
+                  <button type="button" className="wm-danger" onClick={() => removeAccount(selectedAccount.id)}>Excluir</button>
+                </div>
+                <div className="wm-transaction-list">
+                  {selectedAccount.transactions.length === 0 ? (
+                    <p className="wm-empty-state">Nenhuma movimentação nesta conta.</p>
+                  ) : (
+                    selectedAccount.transactions
+                      .slice()
+                      .sort((a, b) => b.date.localeCompare(a.date))
+                      .map((transaction) => (
+                        <div
+                          className={`wm-transaction-row${transaction.paid ? " is-paid" : ""}`}
+                          key={transaction.id}
+                        >
+                          <div>
+                            <strong>{transaction.description}</strong>
+                            <small>
+                              {transaction.date} • {transaction.type === "income" ? "Ganho" : "Despesa"}
+                              {transaction.paid && " • Quitada"}
+                            </small>
+                          </div>
+                          <strong className={transaction.type === "income" ? "is-income" : "is-expense"}>
+                            {transaction.type === "income" ? "+" : "−"}
+                            {formatMoney(transaction.amount, selectedAccount.currency)}
+                          </strong>
+                          {transaction.type === "expense" && (
+                            <button
+                              type="button"
+                              className="wm-payment-toggle"
+                              aria-label={transaction.paid ? "Marcar despesa como não paga" : "Marcar despesa como paga"}
+                              aria-pressed={transaction.paid === true}
+                              onClick={() => toggleTransactionPaid(selectedAccount.id, transaction.id)}
+                            >
+                              {transaction.paid ? "Paga" : "Pagar"}
+                            </button>
+                          )}
+                          <button type="button" onClick={() => openTransaction(selectedAccount.id, transaction)}>Editar</button>
+                          <button type="button" onClick={() => removeTransaction(selectedAccount.id, transaction.id)}>×</button>
+                        </div>
+                      ))
+                  )}
+                </div>
+              </article>
+            </>
+          ) : (
+            <p className="wm-empty-state">Selecione uma conta ou crie uma nova para ver seus detalhes.</p>
+          )}
+        </section>
+        <aside className="wm-calculation-history" aria-labelledby="wm-calculation-history-title">
+          <header>
+            <div>
+              <h3 id="wm-calculation-history-title">Histórico de cálculos</h3>
+              <p>Operações feitas na calculadora</p>
             </div>
-          </article>
-        ))}
+            {calculations.length > 0 && (
+              <button type="button" onClick={clearFinanceCalculations}>Limpar</button>
+            )}
+          </header>
+          {calculations.length === 0 ? (
+            <p className="wm-empty-state">Os cálculos concluídos aparecerão aqui.</p>
+          ) : (
+            <ol>
+              {[...calculations].reverse().map((calculation) => (
+                <li key={calculation.id}>
+                  <div>
+                    <span>{calculation.expression}</span>
+                    <strong>{formatCalculatorNumber(calculation.result)}</strong>
+                    <small>{new Date(calculation.createdAt).toLocaleString("pt-BR")}</small>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label={`Excluir cálculo ${calculation.expression}`}
+                    onClick={() => removeFinanceCalculation(calculation.id)}
+                  >
+                    ×
+                  </button>
+                </li>
+              ))}
+            </ol>
+          )}
+        </aside>
       </section>
         </>
       )}
