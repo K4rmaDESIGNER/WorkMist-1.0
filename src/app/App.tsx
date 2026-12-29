@@ -10,6 +10,7 @@ import { FogTransition } from "../components/animations/FogTransition";
 import { GuildDoorTransition } from "../components/animations/GuildDoorTransition";
 import { InsightZoomTransition } from "../components/animations/InsightZoomTransition";
 import { PwaInstallControl } from "../components/PwaInstallControl";
+import { ActivityNotifications } from "../components/ActivityNotifications";
 
 type AppTheme = "light" | "dark";
 
@@ -59,6 +60,7 @@ export const App: React.FC = () => {
       {currentRoute === "world-y" && <WorldYPage />}
       {currentRoute === "world-z" && <WorldZPage />}
 
+      <ActivityNotifications />
       <FogTransition active={activeTransition === "fog"} />
       <GuildDoorTransition active={activeTransition === "doors"} />
       <InsightZoomTransition active={activeTransition === "zoom"} />

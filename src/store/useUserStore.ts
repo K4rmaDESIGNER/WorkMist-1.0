@@ -3,12 +3,21 @@ import type { FinanceCalculation, WorkMistBackupData } from "../types/backup";
 import type { AttributeKey, BodyModel } from "../types/user";
 import type { MissionItem, MissionStatus, MissionStringLink } from "../types/mission";
 import type { SanctuaryState } from "../types/exercise";
+import type {
+  RewardAttributeRule,
+  RewardDrawHistoryEntry,
+  RewardItem,
+  RewardList,
+  RewardSystemState,
+} from "../types/reward";
 import {
   createInitialWorkMistData,
   loadLocalWorkMistData,
   saveLocalWorkMistData,
 } from "../storage/database";
+import { createEmptyRewardSystem } from "../types/reward";
 import { applyAttributeDelta } from "../systems/progression/attributes";
+import { advanceRewardMilestones } from "../systems/progression/rewards";
 import {
   drainForMissionCompletion,
   drainForWorkoutCompletion,
@@ -46,9 +55,19 @@ interface UserStoreState {
   addMissionString: (link: MissionStringLink) => void;
   removeMissionString: (id: string) => void;
   replaceSanctuary: (sanctuary: SanctuaryState) => void;
+  setActiveSanctuaryExercise: (levelId: string | null, exerciseId?: string | null) => void;
   toggleSanctuaryExercise: (levelId: string, exerciseId: string, completed: boolean) => void;
   completeSanctuaryWorkout: (levelId: string) => void;
   rewardAttribute: (attr: AttributeKey, amount: number, source: "mission" | "workout", exerciseCount?: number) => void;
+  saveRewardList: (list: {
+    id: string;
+    name: string;
+    items: RewardItem[];
+    attributeRules: Array<Pick<RewardAttributeRule, "attribute" | "gap">>;
+  }) => void;
+  removeRewardList: (id: string) => void;
+  drawReward: (listId: string, claimId?: string) => RewardDrawHistoryEntry | null;
+  resetRewardCycle: (listId: string) => void;
   applyNap: (minutes: number) => void;
   tickSystems: () => void;
 }
@@ -56,6 +75,31 @@ interface UserStoreState {
 function persist(next: WorkMistBackupData): WorkMistBackupData {
   saveLocalWorkMistData(next);
   return next;
+}
+
+function getRewardSystem(data: WorkMistBackupData): RewardSystemState {
+  return data.worldZ?.rewards ?? createEmptyRewardSystem();
+}
+
+function makeRewardId(): string {
+  return `reward-history-${globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`}`;
+}
+
+function withRewardProgress(
+  data: WorkMistBackupData,
+  attributes: WorkMistBackupData["userStatus"]["attributes"]
+): Pick<WorkMistBackupData, "worldZ"> {
+  const rewards = advanceRewardMilestones(
+    getRewardSystem(data),
+    attributes,
+    getEffectiveNow(data.manualDateOverride).toISOString()
+  );
+  return {
+    worldZ: {
+      ...data.worldZ,
+      rewards,
+    },
+  };
 }
 
 export const useUserStore = create<UserStoreState>((set, get) => ({
@@ -74,7 +118,11 @@ export const useUserStore = create<UserStoreState>((set, get) => ({
   },
 
   replaceAllData: (next) => {
-    set({ data: persist(next) });
+    const normalized = {
+      ...next,
+      worldZ: next.worldZ ?? { rewards: createEmptyRewardSystem() },
+    };
+    set({ data: persist(normalized) });
   },
 
   resetAllData: () => {
@@ -235,15 +283,17 @@ export const useUserStore = create<UserStoreState>((set, get) => ({
       calculateProgress(current.worldX.finance.accounts);
     const nextProgress = calculateProgress(accounts);
     const progressDelta = nextProgress - previousProgress;
+    const attributes = applyAttributeDelta(
+      current.userStatus.attributes,
+      "FIN",
+      progressDelta
+    );
     const next: WorkMistBackupData = {
       ...current,
+      ...withRewardProgress(current, attributes),
       userStatus: {
         ...current.userStatus,
-        attributes: applyAttributeDelta(
-          current.userStatus.attributes,
-          "FIN",
-          progressDelta
-        ),
+        attributes,
       },
       worldX: {
         ...current.worldX,
@@ -356,6 +406,7 @@ export const useUserStore = create<UserStoreState>((set, get) => ({
         : current.userStatus.attributes;
     const next: WorkMistBackupData = {
       ...current,
+      ...(status === "completed" ? withRewardProgress(current, attributes) : {}),
       userStatus: {
         ...current.userStatus,
         attributes,
@@ -430,11 +481,45 @@ export const useUserStore = create<UserStoreState>((set, get) => ({
 
   replaceSanctuary: (sanctuary) => {
     const current = get().data;
+    const activeExercise = sanctuary.activeExercise &&
+      sanctuary.levels.some((level) =>
+        level.id === sanctuary.activeExercise?.levelId &&
+        level.exercises.some((exercise) => exercise.id === sanctuary.activeExercise?.exerciseId)
+      )
+      ? sanctuary.activeExercise
+      : null;
     const next: WorkMistBackupData = {
       ...current,
       worldY: {
         ...current.worldY,
-        sanctuary,
+        sanctuary: { ...sanctuary, activeExercise },
+      },
+    };
+    set({ data: persist(next) });
+  },
+
+  setActiveSanctuaryExercise: (levelId, exerciseId = null) => {
+    const current = get().data;
+    const activeExercise =
+      levelId && exerciseId
+        ? {
+            levelId,
+            exerciseId,
+            startedAt:
+              current.worldY.sanctuary.activeExercise?.levelId === levelId &&
+              current.worldY.sanctuary.activeExercise.exerciseId === exerciseId
+                ? current.worldY.sanctuary.activeExercise.startedAt
+                : getEffectiveNow(current.manualDateOverride).toISOString(),
+          }
+        : null;
+    const next: WorkMistBackupData = {
+      ...current,
+      worldY: {
+        ...current.worldY,
+        sanctuary: {
+          ...current.worldY.sanctuary,
+          activeExercise,
+        },
       },
     };
     set({ data: persist(next) });
@@ -485,6 +570,12 @@ export const useUserStore = create<UserStoreState>((set, get) => ({
           ...sanctuary,
           levels,
           progressDayKey: todayKey,
+          activeExercise:
+            completed &&
+            sanctuary.activeExercise?.levelId === levelId &&
+            sanctuary.activeExercise.exerciseId === exerciseId
+              ? null
+              : sanctuary.activeExercise,
         },
       },
     };
@@ -525,6 +616,7 @@ export const useUserStore = create<UserStoreState>((set, get) => ({
     );
     const next: WorkMistBackupData = {
       ...current,
+      ...withRewardProgress(current, attributes),
       userStatus: {
         ...current.userStatus,
         attributes,
@@ -539,6 +631,7 @@ export const useUserStore = create<UserStoreState>((set, get) => ({
           ...sanctuary,
           lastCompletedDayKey: todayKey,
           progressDayKey: todayKey,
+          activeExercise: null,
         },
       },
     };
@@ -555,10 +648,150 @@ export const useUserStore = create<UserStoreState>((set, get) => ({
 
     const next: WorkMistBackupData = {
       ...current,
+      ...withRewardProgress(current, nextAttrs),
       userStatus: {
         ...current.userStatus,
         attributes: nextAttrs,
         vitality: nextVitality,
+      },
+    };
+    set({ data: persist(next) });
+  },
+
+  saveRewardList: (list) => {
+    const current = get().data;
+    const rewardSystem = getRewardSystem(current);
+    const existing = rewardSystem.lists.find((item) => item.id === list.id);
+    const attributeRules: RewardAttributeRule[] = list.attributeRules.map((rule) => {
+      const previous = existing?.attributeRules.find(
+        (item) => item.attribute === rule.attribute && item.gap === rule.gap
+      );
+      const currentValue = current.userStatus.attributes[rule.attribute];
+      return previous
+        ? previous
+        : {
+            ...rule,
+            baseline: currentValue,
+            highWaterMark: currentValue,
+          };
+    });
+    const saved: RewardList = {
+      ...list,
+      name: list.name.trim(),
+      attributeRules,
+      drawnItemIds: (existing?.drawnItemIds ?? []).filter((id) =>
+        list.items.some((item) => item.id === id)
+      ),
+    };
+    const lists = existing
+      ? rewardSystem.lists.map((item) => item.id === list.id ? saved : item)
+      : [...rewardSystem.lists, saved];
+    const next: WorkMistBackupData = {
+      ...current,
+      worldZ: {
+        ...current.worldZ,
+        rewards: { ...rewardSystem, lists },
+      },
+    };
+    set({ data: persist(next) });
+  },
+
+  removeRewardList: (id) => {
+    const current = get().data;
+    const rewardSystem = getRewardSystem(current);
+    const next: WorkMistBackupData = {
+      ...current,
+      worldZ: {
+        ...current.worldZ,
+        rewards: {
+          ...rewardSystem,
+          lists: rewardSystem.lists.filter((list) => list.id !== id),
+          pendingClaims: rewardSystem.pendingClaims.filter((claim) => claim.listId !== id),
+        },
+      },
+    };
+    set({ data: persist(next) });
+  },
+
+  drawReward: (listId, claimId) => {
+    const current = get().data;
+    const rewardSystem = getRewardSystem(current);
+    const list = rewardSystem.lists.find((item) => item.id === listId);
+    const claim = claimId
+      ? rewardSystem.pendingClaims.find(
+          (item) => item.id === claimId && item.listId === listId
+        )
+      : undefined;
+    if (!list || (claimId && !claim)) return null;
+    const availableItems = list.items.filter((item) => !list.drawnItemIds.includes(item.id));
+    if (availableItems.length === 0) return null;
+    const selected = availableItems[Math.floor(Math.random() * availableItems.length)];
+    const createdAt = getEffectiveNow(current.manualDateOverride).toISOString();
+    const historyEntry: RewardDrawHistoryEntry = {
+      id: makeRewardId(),
+      listId,
+      listName: list.name,
+      itemId: selected.id,
+      itemName: selected.name,
+      source: claim ? "attribute" : "manual",
+      ...(claim ? { attribute: claim.attribute, milestone: claim.milestone } : {}),
+      createdAt,
+    };
+    const inventory = [...rewardSystem.inventory];
+    const inventoryEntryIndex = inventory.findIndex(
+      (entry) => entry.listId === listId && entry.itemId === selected.id
+    );
+    if (inventoryEntryIndex === -1) {
+      inventory.unshift({
+        listId,
+        itemId: selected.id,
+        listName: list.name,
+        itemName: selected.name,
+        quantity: 1,
+        acquiredAt: createdAt,
+      });
+    } else {
+      inventory[inventoryEntryIndex] = {
+        ...inventory[inventoryEntryIndex],
+        quantity: inventory[inventoryEntryIndex].quantity + 1,
+      };
+    }
+    const next: WorkMistBackupData = {
+      ...current,
+      worldZ: {
+        ...current.worldZ,
+        rewards: {
+          ...rewardSystem,
+          lists: rewardSystem.lists.map((item) =>
+            item.id === listId
+              ? { ...item, drawnItemIds: [...item.drawnItemIds, selected.id] }
+              : item
+          ),
+          pendingClaims: claim
+            ? rewardSystem.pendingClaims.filter((item) => item.id !== claim.id)
+            : rewardSystem.pendingClaims,
+          inventory,
+          history: [historyEntry, ...rewardSystem.history],
+        },
+      },
+    };
+    set({ data: persist(next) });
+    return historyEntry;
+  },
+
+  resetRewardCycle: (listId) => {
+    const current = get().data;
+    const rewardSystem = getRewardSystem(current);
+    const next: WorkMistBackupData = {
+      ...current,
+      worldZ: {
+        ...current.worldZ,
+        rewards: {
+          ...rewardSystem,
+          lists: rewardSystem.lists.map((list) =>
+            list.id === listId ? { ...list, drawnItemIds: [] } : list
+          ),
+        },
       },
     };
     set({ data: persist(next) });
@@ -603,6 +836,7 @@ export const useUserStore = create<UserStoreState>((set, get) => ({
       ? {
           ...currentSanctuary,
           progressDayKey: todayKey,
+          activeExercise: null,
           levels: currentSanctuary.levels.map((level) => ({
             ...level,
             exercises: level.exercises.map((exercise) => ({

@@ -1,4 +1,5 @@
 import type { WorkMistBackupData } from "../types/backup";
+import { createEmptyRewardSystem } from "../types/reward";
 
 export const WORKMIST_STORAGE_KEY = "workmist_local_db_v1";
 
@@ -64,6 +65,9 @@ export function createInitialWorkMistData(): WorkMistBackupData {
           },
         ],
       },
+    },
+    worldZ: {
+      rewards: createEmptyRewardSystem(),
     },
   };
 }

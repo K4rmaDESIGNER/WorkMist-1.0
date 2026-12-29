@@ -1,5 +1,6 @@
 import type { SanctuaryState } from "./exercise";
 import type { MissionsState } from "./mission";
+import type { RewardSystemState } from "./reward";
 import type { UserStatusState } from "./user";
 
 export interface CalendarEventItem {
@@ -105,5 +106,8 @@ export interface WorkMistBackupData {
   worldY: {
     missions: MissionsState;
     sanctuary: SanctuaryState;
+  };
+  worldZ?: {
+    rewards: RewardSystemState;
   };
 }

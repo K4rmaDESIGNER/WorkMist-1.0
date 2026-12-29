@@ -2,18 +2,29 @@ import { create } from "zustand";
 
 export type WorldRoute = "home" | "world-x" | "world-y" | "world-z";
 export type TransitionKind = "none" | "fog" | "doors" | "zoom";
+export type ActivityTarget =
+  | { kind: "mission"; id: string }
+  | { kind: "exercise"; levelId: string; exerciseId: string }
+  | { kind: "calendar-event"; id: string; date: string }
+  | { kind: "calendar-block"; id: string; date: string };
 
 interface NavigationState {
   currentRoute: WorldRoute;
+  pendingActivityTarget: ActivityTarget | null;
+  activityRequestId: number;
   activeTransition: TransitionKind;
   isTransitioning: boolean;
   runTransition: (transition: Exclude<TransitionKind, "none">, onComplete: () => void) => void;
   navigateToWorld: (target: WorldRoute, transition?: TransitionKind) => void;
+  openActivity: (target: ActivityTarget) => void;
+  clearActivityTarget: () => void;
   finishTransition: () => void;
 }
 
 export const useNavigationStore = create<NavigationState>((set, get) => ({
   currentRoute: "home",
+  pendingActivityTarget: null,
+  activityRequestId: 0,
   activeTransition: "none",
   isTransitioning: false,
 
@@ -41,6 +52,22 @@ export const useNavigationStore = create<NavigationState>((set, get) => ({
       set({ currentRoute: target });
     });
   },
+
+  openActivity: (target) => {
+    const currentRoute =
+      target.kind === "mission" || target.kind === "exercise"
+        ? "world-y"
+        : "world-x";
+    set({
+      currentRoute,
+      pendingActivityTarget: target,
+      activityRequestId: get().activityRequestId + 1,
+      activeTransition: "none",
+      isTransitioning: false,
+    });
+  },
+
+  clearActivityTarget: () => set({ pendingActivityTarget: null }),
 
   finishTransition: () => {
     set({ activeTransition: "none", isTransitioning: false });

@@ -6,6 +6,8 @@ import type { AttributeKey } from "../types/user";
 
 interface MissionBoardPageProps {
   onBack: () => void;
+  focusMissionId?: string | null;
+  onFocusHandled?: () => void;
 }
 
 const PIN_COLORS: Record<PinColor, string> = {
@@ -61,7 +63,11 @@ function formatDateTime(value?: string): string {
   }).format(date);
 }
 
-export const MissionBoardPage: React.FC<MissionBoardPageProps> = ({ onBack }) => {
+export const MissionBoardPage: React.FC<MissionBoardPageProps> = ({
+  onBack,
+  focusMissionId = null,
+  onFocusHandled,
+}) => {
   const activeMissions = useUserStore((state) => state.data.worldY.missions.active);
   const archive = useUserStore((state) => state.data.worldY.missions.archive);
   const strings = useUserStore((state) => state.data.worldY.missions.strings);
@@ -72,10 +78,12 @@ export const MissionBoardPage: React.FC<MissionBoardPageProps> = ({ onBack }) =>
   const addMissionString = useUserStore((state) => state.addMissionString);
   const removeMissionString = useUserStore((state) => state.removeMissionString);
 
-  const [view, setView] = useState<"board" | "archive">("board");
+  const [view, setView] = useState<"board" | "archive">(
+    () => focusMissionId && archive.some((mission) => mission.id === focusMissionId) ? "archive" : "board"
+  );
   const [missionFormOpen, setMissionFormOpen] = useState(false);
   const [editingMissionId, setEditingMissionId] = useState<string | null>(null);
-  const [selectedMissionId, setSelectedMissionId] = useState<string | null>(null);
+  const [selectedMissionId, setSelectedMissionId] = useState<string | null>(focusMissionId);
   const [isLinking, setIsLinking] = useState(false);
   const [linkSourceId, setLinkSourceId] = useState<string | null>(null);
   const [linkColor, setLinkColor] = useState("#3bb055");
@@ -103,6 +111,11 @@ export const MissionBoardPage: React.FC<MissionBoardPageProps> = ({ onBack }) =>
     () => [...activeMissions, ...archive].find((mission) => mission.id === selectedMissionId) ?? null,
     [activeMissions, archive, selectedMissionId]
   );
+
+  React.useEffect(() => {
+    if (!focusMissionId) return;
+    onFocusHandled?.();
+  }, [focusMissionId, onFocusHandled]);
 
   const openNewMission = () => {
     setEditingMissionId(null);

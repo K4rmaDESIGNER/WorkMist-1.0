@@ -9,7 +9,11 @@ export const WorldXPage: React.FC = () => {
   const navigateToWorld = useNavigationStore((s) => s.navigateToWorld);
   const runTransition = useNavigationStore((s) => s.runTransition);
   const isTransitioning = useNavigationStore((s) => s.isTransitioning);
+  const pendingActivityTarget = useNavigationStore((s) => s.pendingActivityTarget);
+  const activityRequestId = useNavigationStore((s) => s.activityRequestId);
+  const clearActivityTarget = useNavigationStore((s) => s.clearActivityTarget);
   const [section, setSection] = useState<"menu" | "calendar" | "mental" | "finance">("menu");
+  const [focusedRequestId, setFocusedRequestId] = useState<number | null>(null);
   const [openingSection, setOpeningSection] = useState<string | null>(null);
 
   const openTool = (target: "calendar" | "mental" | "finance") => {
@@ -20,15 +24,39 @@ export const WorldXPage: React.FC = () => {
     });
   };
 
-  const backToTools = () => runTransition("fog", () => setSection("menu"));
+  const backToTools = () => runTransition("fog", () => {
+    setSection("menu");
+    setFocusedRequestId(null);
+  });
 
-  if (section === "calendar") {
-    return <CalendarPage onBack={backToTools} />;
+  const isCalendarTarget = pendingActivityTarget?.kind === "calendar-event" ||
+    pendingActivityTarget?.kind === "calendar-block";
+  const visibleSection = isCalendarTarget ? "calendar" : section;
+  const focusKey = isCalendarTarget ? activityRequestId : focusedRequestId ?? "main";
+  const finishCalendarFocus = () => {
+    if (isCalendarTarget) {
+      setSection("calendar");
+      setFocusedRequestId(activityRequestId);
+    }
+    clearActivityTarget();
+  };
+
+  if (visibleSection === "calendar") {
+    return (
+      <CalendarPage
+        key={`calendar-${focusKey}`}
+        onBack={backToTools}
+        focusDate={
+          isCalendarTarget ? pendingActivityTarget.date : null
+        }
+        onFocusHandled={finishCalendarFocus}
+      />
+    );
   }
-  if (section === "mental") {
+  if (visibleSection === "mental") {
     return <MentalSpacePage onBack={backToTools} />;
   }
-  if (section === "finance") {
+  if (visibleSection === "finance") {
     return <FinancePage onBack={backToTools} />;
   }
 

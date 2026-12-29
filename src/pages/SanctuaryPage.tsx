@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   createTwoYearCalisthenicsPlan,
   TWO_YEAR_PLAN_ID_PREFIX,
@@ -24,6 +24,8 @@ import {
 
 interface SanctuaryPageProps {
   onBack: () => void;
+  focusExercise?: { levelId: string; exerciseId: string } | null;
+  onFocusHandled?: () => void;
 }
 
 const RANKS: RankTier[] = ["E", "D", "C", "B", "A", "S"];
@@ -50,12 +52,17 @@ function formatSchedule(exercise: SanctuaryExercise): string {
   return exercise.daysOfWeek.map((day) => WEEKDAYS[day] ?? "?").join(" • ");
 }
 
-export const SanctuaryPage: React.FC<SanctuaryPageProps> = ({ onBack }) => {
+export const SanctuaryPage: React.FC<SanctuaryPageProps> = ({
+  onBack,
+  focusExercise = null,
+  onFocusHandled,
+}) => {
   const sanctuary = useUserStore((state) => state.data.worldY.sanctuary);
   const attributes = useUserStore((state) => state.data.userStatus.attributes);
   const bodyModel = useUserStore((state) => state.data.userStatus.bodyModel ?? null);
   const manualDateOverride = useUserStore((state) => state.data.manualDateOverride);
   const replaceSanctuary = useUserStore((state) => state.replaceSanctuary);
+  const setActiveSanctuaryExercise = useUserStore((state) => state.setActiveSanctuaryExercise);
   const toggleSanctuaryExercise = useUserStore((state) => state.toggleSanctuaryExercise);
   const completeSanctuaryWorkout = useUserStore((state) => state.completeSanctuaryWorkout);
   const planFileInputRef = useRef<HTMLInputElement | null>(null);
@@ -65,7 +72,9 @@ export const SanctuaryPage: React.FC<SanctuaryPageProps> = ({ onBack }) => {
   const today = formatDateKey(effectiveNow);
   const todayDayOfWeek = effectiveNow.getDay();
   const isWorkoutCompletedToday = sanctuary.lastCompletedDayKey === today;
-  const [selectedLevelId, setSelectedLevelId] = useState(sanctuary.levels[0]?.id ?? "");
+  const [selectedLevelId, setSelectedLevelId] = useState(
+    focusExercise?.levelId ?? sanctuary.levels[0]?.id ?? ""
+  );
   const [levelFormOpen, setLevelFormOpen] = useState(false);
   const [editingLevelId, setEditingLevelId] = useState<string | null>(null);
   const [levelNumber, setLevelNumber] = useState("1");
@@ -74,8 +83,9 @@ export const SanctuaryPage: React.FC<SanctuaryPageProps> = ({ onBack }) => {
   const [editingExerciseId, setEditingExerciseId] = useState<string | null>(null);
   const [exerciseName, setExerciseName] = useState("");
   const [exerciseMuscles, setExerciseMuscles] = useState<BodyMuscle[]>([]);
-  const [expandedExerciseId, setExpandedExerciseId] = useState<string | null>(null);
-  const [activeExerciseId, setActiveExerciseId] = useState<string | null>(null);
+  const [expandedExerciseId, setExpandedExerciseId] = useState<string | null>(
+    focusExercise?.exerciseId ?? null
+  );
   const [measurementType, setMeasurementType] = useState<"reps" | "time">("reps");
   const [targetValue, setTargetValue] = useState("10");
   const [timeUnit, setTimeUnit] = useState<"seconds" | "minutes">("seconds");
@@ -83,6 +93,16 @@ export const SanctuaryPage: React.FC<SanctuaryPageProps> = ({ onBack }) => {
   const [exerciseRewardAmount, setExerciseRewardAmount] = useState("0.05");
   const [formError, setFormError] = useState<string | null>(null);
   const [planImportError, setPlanImportError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!focusExercise) return;
+    const level = sanctuary.levels.find((item) => item.id === focusExercise.levelId);
+    const exercise = level?.exercises.find((item) => item.id === focusExercise.exerciseId);
+    if (level && exercise) {
+      if (!exercise.completed) setActiveSanctuaryExercise(level.id, exercise.id);
+    }
+    onFocusHandled?.();
+  }, [focusExercise, onFocusHandled, sanctuary.levels, setActiveSanctuaryExercise]);
 
   const sortedLevels = useMemo(
     () => [...sanctuary.levels].sort((a, b) => a.levelNumber - b.levelNumber),
@@ -260,7 +280,9 @@ export const SanctuaryPage: React.FC<SanctuaryPageProps> = ({ onBack }) => {
         : level
     ));
     if (expandedExerciseId === exerciseId) setExpandedExerciseId(null);
-    if (activeExerciseId === exerciseId) setActiveExerciseId(null);
+    if (sanctuary.activeExercise?.exerciseId === exerciseId) {
+      setActiveSanctuaryExercise(null);
+    }
   };
 
   const handleImportPlanFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -360,7 +382,6 @@ export const SanctuaryPage: React.FC<SanctuaryPageProps> = ({ onBack }) => {
                 onClick={() => {
                   setSelectedLevelId(level.id);
                   setExpandedExerciseId(null);
-                  setActiveExerciseId(null);
                 }}
               >
                 <span>Nível {level.levelNumber}</span>
@@ -410,7 +431,10 @@ export const SanctuaryPage: React.FC<SanctuaryPageProps> = ({ onBack }) => {
               <div className="wm-exercise-list">
                 {todaysExercises.map((exercise) => {
                   const expanded = expandedExerciseId === exercise.id;
-                  const inProgress = activeExerciseId === exercise.id && !exercise.completed;
+                  const inProgress =
+                    sanctuary.activeExercise?.levelId === selectedLevel.id &&
+                    sanctuary.activeExercise.exerciseId === exercise.id &&
+                    !exercise.completed;
                   const muscleNames = exercise.muscleGroups?.length
                     ? exercise.muscleGroups.map((muscle) => BODY_MUSCLE_LABELS[muscle]).join(", ")
                     : exercise.bodyPart || "Grupo muscular não informado";
@@ -438,7 +462,9 @@ export const SanctuaryPage: React.FC<SanctuaryPageProps> = ({ onBack }) => {
                               return;
                             }
                             setExpandedExerciseId(exercise.id);
-                            setActiveExerciseId(exercise.completed ? null : exercise.id);
+                            if (!exercise.completed) {
+                              setActiveSanctuaryExercise(selectedLevel.id, exercise.id);
+                            }
                           }}
                         >
                           <span className="wm-exercise-check" aria-hidden="true">
@@ -505,7 +531,6 @@ export const SanctuaryPage: React.FC<SanctuaryPageProps> = ({ onBack }) => {
                                 disabled={!canAccessLevel || isWorkoutCompletedToday}
                                 onClick={() => {
                                   toggleSanctuaryExercise(selectedLevel.id, exercise.id, true);
-                                  setActiveExerciseId(null);
                                 }}
                               >
                                 Concluir exercício

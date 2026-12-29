@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useUserStore } from "../store/useUserStore";
 import { ColorPalettePicker } from "../components/ColorPalettePicker";
 import type { WorkMistBackupData } from "../types/backup";
@@ -7,6 +7,8 @@ import { getEffectiveNow, formatDateKey } from "../systems/time/clock";
 
 interface CalendarPageProps {
   onBack: () => void;
+  focusDate?: string | null;
+  onFocusHandled?: () => void;
 }
 
 type CalendarView = "month" | "week";
@@ -47,7 +49,11 @@ function makeId(prefix: string): string {
   return `${prefix}-${globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`}`;
 }
 
-export const CalendarPage: React.FC<CalendarPageProps> = ({ onBack }) => {
+export const CalendarPage: React.FC<CalendarPageProps> = ({
+  onBack,
+  focusDate = null,
+  onFocusHandled,
+}) => {
   const data = useUserStore((state) => state.data);
   const setManualDateOverride = useUserStore((state) => state.setManualDateOverride);
   const toggleHolidaysMode = useUserStore((state) => state.toggleHolidaysMode);
@@ -63,23 +69,31 @@ export const CalendarPage: React.FC<CalendarPageProps> = ({ onBack }) => {
     [data.manualDateOverride]
   );
   const todayKey = formatDateKey(effectiveNow);
-  const [view, setView] = useState<CalendarView>("month");
+  const [view, setView] = useState<CalendarView>(() => focusDate ? "week" : "month");
   const [monthCursor, setMonthCursor] = useState(
-    () => new Date(effectiveNow.getFullYear(), effectiveNow.getMonth(), 1)
+    () => {
+      const initial = focusDate ? fromDateKey(focusDate) : effectiveNow;
+      return new Date(initial.getFullYear(), initial.getMonth(), 1);
+    }
   );
-  const [selectedDate, setSelectedDate] = useState(todayKey);
+  const [selectedDate, setSelectedDate] = useState(focusDate ?? todayKey);
   const [showTools, setShowTools] = useState(false);
   const [eventTitle, setEventTitle] = useState("");
   const [eventNotes, setEventNotes] = useState("");
 
   const [blockTitle, setBlockTitle] = useState("");
-  const [blockDate, setBlockDate] = useState(todayKey);
+  const [blockDate, setBlockDate] = useState(focusDate ?? todayKey);
   const [blockPeriod, setBlockPeriod] = useState<TimePeriod>("morning");
   const [blockStart, setBlockStart] = useState("08:00");
   const [blockEnd, setBlockEnd] = useState("09:00");
   const [activePanel, setActivePanel] = useState<"event" | "block" | null>(null);
   const [editingBlockId, setEditingBlockId] = useState<string | null>(null);
   const [blockColor, setBlockColor] = useState("#3bd55d");
+
+  useEffect(() => {
+    if (!focusDate) return;
+    onFocusHandled?.();
+  }, [focusDate, onFocusHandled]);
 
   const holidays = useMemo<HolidayItem[]>(() => {
     if (!data.holidaysMode) return [];

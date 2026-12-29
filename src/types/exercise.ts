@@ -44,6 +44,11 @@ export interface SanctuaryLevel {
 
 export interface SanctuaryState {
   levels: SanctuaryLevel[];
+  activeExercise?: {
+    levelId: string;
+    exerciseId: string;
+    startedAt: string;
+  } | null;
   lastCompletedDayKey?: string;
   progressDayKey?: string;
 }
